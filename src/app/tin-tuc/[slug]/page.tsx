@@ -49,7 +49,7 @@ export default async function JournalArticlePage({ params }: Props) {
           <Container className="max-w-4xl">
             <Stack gap="xl">
               <AppLink
-                href="/journal"
+                href="/tin-tuc"
                 className="inline-flex min-h-11 w-fit items-center gap-2 hover:underline"
               >
                 <Icon name="arrowLeft" className="size-4" />

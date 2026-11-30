@@ -31,7 +31,7 @@ export default async function FoodDetailPage({ params }: Props) {
       <AppLink href="/#food" className={foodStyles.backLink}><Icon name="arrowLeft" />{t("backToFood")}</AppLink>
       <Grid className={foodStyles.detailGrid}>
         <Surface className={foodStyles.photo}>{food.image.src ? <Media src={food.image.src} alt={food.title[lang]} fill priority sizes="(min-width:1024px) 50vw, 100vw" /> : null}</Surface>
-        <Stack gap="lg" className="items-start"><Typography as="h1" variant="title">{food.title[lang]}</Typography><Typography variant="lead">{food.description[lang]}</Typography><Button asChild><AppLink href="/menu">{t("exploreMenu")}<Icon name="arrowUpRight" /></AppLink></Button></Stack>
+        <Stack gap="lg" className="items-start"><Typography as="h1" variant="title">{food.title[lang]}</Typography><Typography variant="lead">{food.description[lang]}</Typography><Button asChild><AppLink href="/menu-trixie">{t("exploreMenu")}<Icon name="arrowUpRight" /></AppLink></Button></Stack>
       </Grid>
     </Stack>
   </Container></Section></Main><SiteFooter compact /></>;

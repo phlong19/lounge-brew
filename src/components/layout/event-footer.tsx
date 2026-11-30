@@ -23,10 +23,10 @@ export async function EventFooter() {
               <Media src="/trixie/logo.png" alt={venue.name} width={112} height={44} fit="contain" />
             </AppLink>
             <Navigation aria-label={nav("events")} className="flex-wrap gap-x-5 gap-y-0 text-sm">
-              <AppLink href="/events" className={footerStyles.navLink}>{nav("events")}</AppLink>
-              <AppLink href="/menu" className={footerStyles.navLink}>{nav("menu")}</AppLink>
-              <AppLink href="/journal" className={footerStyles.navLink}>{nav("journal")}</AppLink>
-              <AppLink href="/events#contact" className={footerStyles.navLink}>{nav("contact")}</AppLink>
+              <AppLink href="/mini-show" className={footerStyles.navLink}>{nav("events")}</AppLink>
+              <AppLink href="/menu-trixie" className={footerStyles.navLink}>{nav("menu")}</AppLink>
+              <AppLink href="/tin-tuc" className={footerStyles.navLink}>{nav("journal")}</AppLink>
+              <AppLink href="/#lien-he" className={footerStyles.navLink}>{nav("contact")}</AppLink>
             </Navigation>
           </Inline>
           <Typography variant="small" tone="muted" className="border-t border-stone-200 pt-3">

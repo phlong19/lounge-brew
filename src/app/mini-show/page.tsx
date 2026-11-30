@@ -13,10 +13,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Shows");
   return { title: t("title") };
 }
-export default async function EventsPage() {
-  const [locale, t] = await Promise.all([
+export default async function EventsPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
+  const [locale, t, params] = await Promise.all([
     getLocale(),
     getTranslations("Shows"),
+    searchParams,
   ]);
   return (
     <PublicDataBoundary>
@@ -24,7 +25,7 @@ export default async function EventsPage() {
       <Main id="main-content">
         <Section>
           <Container>
-            <Stack gap="xl">
+            <Stack id="lich-dien" gap="xl" className="scroll-mt-32">
               <Stack gap="md">
                 <Typography as="h1" variant="display" tone="brand">
                   {t("title")}
@@ -33,7 +34,7 @@ export default async function EventsPage() {
                   {t("description")}
                 </Typography>
               </Stack>
-              <EventGrid locale={locale as AppLocale} />
+              <EventGrid locale={locale as AppLocale} requestedPage={params.page} />
             </Stack>
           </Container>
         </Section>

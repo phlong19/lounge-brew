@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     await resolveEventCover(supabase,payload);
     if (!payload.cover_asset_id && !payload.cover_image_url) return NextResponse.json({error:"Vui lòng chọn ảnh chương trình."},{status:400});
     const item=await commitContent(supabase,"event",null,payload,raw);
-    revalidateTag("upcoming-events",{expire:0}); revalidatePath("/"); revalidatePath("/events");
+    revalidateTag("upcoming-events",{expire:0}); revalidatePath("/"); revalidatePath("/mini-show");
     return NextResponse.json({item},{status:201});
   } catch(error) { return apiFailure(error); }
 }

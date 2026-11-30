@@ -53,39 +53,51 @@ function imageUrls(html) {
   return all(parseDocument(html), node => node.name === "img").map(node => node.attribs.src);
 }
 
-const listing = parseDocument(await (await download(source)).text());
-const links = all(listing, node => node.name === "a" && node.parent?.name === "h2" && /-A\d+\.html$/.test(node.attribs.href ?? ""));
+const listingUrls = [source, new URL("/tin-tuc/page/2", source)];
+const articleTarget = 16;
 const articles = [];
-for (const link of links.slice(0, 5)) {
-  const url = officialUrl(link.attribs.href, source);
-  const slug = new URL(url).pathname.slice(1).replace(/-A\d+\.html$/, "").replace(/-+$/, "");
-  const card = link.parent.parent.parent.parent;
-  const cover = all(card, node => node.name === "img")[0]?.attribs.src;
-  if (!cover) throw Error(`Article cover missing: ${slug}`);
-  const document = parseDocument(await (await download(url)).text());
-  const title = text(link);
-  const heading = all(document, node => node.name === "h1" && text(node) === title)[0];
-  const body = all(document, node => hasClass(node, "pageText"))[0];
-  if (!heading || !body || !text(body)) throw Error(`Original article incomplete: ${slug}`);
-  for (const image of all(body, node => node.name === "img")) {
-    if (!image.attribs.src) throw Error(`Body image missing its original URL: ${slug}`);
-    image.attribs.src = officialUrl(image.attribs.src, url, true);
+const seen = new Set();
+let preserved = 0;
+
+for (const listingUrl of listingUrls) {
+  const listing = parseDocument(await (await download(listingUrl)).text());
+  const links = all(listing, node => node.name === "a" && node.parent?.name === "h2" && /-A\d+\.html$/.test(node.attribs.href ?? ""));
+  for (const link of links) {
+    if (articles.length + preserved >= articleTarget) break;
+    const url = officialUrl(link.attribs.href, listingUrl);
+    const slug = new URL(url).pathname.slice(1).replace(/-A\d+\.html$/, "").replace(/-+$/, "");
+    if (seen.has(slug)) continue;
+    seen.add(slug);
+    const existing = await db.from("articles").select("id").eq("slug", slug).maybeSingle();
+    if (existing.error) throw Error(`Database lookup failed (${existing.error.code}).`);
+    if (existing.data) { preserved++; console.log(`Existing article preserved: ${slug}`); continue; }
+    const card = link.parent.parent.parent.parent;
+    const cover = all(card, node => node.name === "img")[0]?.attribs.src;
+    if (!cover) throw Error(`Article cover missing: ${slug}`);
+    const document = parseDocument(await (await download(url)).text());
+    const title = text(link);
+    const heading = all(document, node => node.name === "h1" && text(node) === title)[0];
+    const body = all(document, node => hasClass(node, "pageText"))[0];
+    if (!heading || !body || !text(body)) throw Error(`Original article incomplete: ${slug}`);
+    for (const image of all(body, node => node.name === "img")) {
+      if (!image.attribs.src) throw Error(`Body image missing its original URL: ${slug}`);
+      image.attribs.src = officialUrl(image.attribs.src, url, true);
+    }
+    const publishedAt = originalDate(card);
+    if (Date.parse(publishedAt) > Date.now()) throw Error(`Article timestamp is in the future: ${slug}`);
+    const article = blogPayload({ title_vi: title, slug, content_vi: normalizeSourceMarkup(DomUtils.getInnerHTML(body)), published_at: publishedAt, thumbnail_url: officialUrl(cover, url, true) });
+    const bodyText = text(body);
+    const images = all(body, node => node.name === "img").map(node => node.attribs.src);
+    if (text(parseDocument(article.content_vi)) !== bodyText || JSON.stringify(imageUrls(article.content_vi)) !== JSON.stringify(images)) {
+      throw Error(`Sanitization changed article text or dropped an image: ${slug}`);
+    }
+    articles.push({ article, bodyText, images });
+    console.log(`Verified: ${slug} (${bodyText.length} characters, ${images.length} body images)`);
   }
-  const publishedAt = originalDate(card);
-  if (Date.parse(publishedAt) > Date.now()) throw Error(`Article timestamp is in the future: ${slug}`);
-  const article = blogPayload({ title_vi: title, slug, content_vi: normalizeSourceMarkup(DomUtils.getInnerHTML(body)), published_at: publishedAt, thumbnail_url: officialUrl(cover, url, true) });
-  const bodyText = text(body);
-  const images = all(body, node => node.name === "img").map(node => node.attribs.src);
-  if (text(parseDocument(article.content_vi)) !== bodyText || JSON.stringify(imageUrls(article.content_vi)) !== JSON.stringify(images)) {
-    throw Error(`Sanitization changed article text or dropped an image: ${slug}`);
-  }
-  const existing = await db.from("articles").select("id").eq("slug", slug).maybeSingle();
-  if (existing.error) throw Error(`Database lookup failed (${existing.error.code}).`);
-  if (existing.data) { console.log(`Existing article preserved: ${slug}`); continue; }
-  articles.push({ article, bodyText, images });
-  console.log(`Verified: ${slug} (${bodyText.length} characters, ${images.length} body images)`);
+  if (articles.length + preserved >= articleTarget) break;
 }
-if (!links.length) throw Error("The original listing contains no article cards.");
+if (!seen.size) throw Error("The original listings contain no article cards.");
+console.log(`${preserved} existing articles, ${articles.length} new articles ready. `.trim());
 if (!apply) process.exit(0);
 
 const { R2_ACCOUNT_ID: account, R2_ACCESS_KEY_ID: accessKeyId, R2_SECRET_ACCESS_KEY: secretAccessKey, R2_BUCKET_NAME: bucket, R2_PUBLIC_BASE_URL: delivery } = process.env;
@@ -125,6 +137,6 @@ for (const { article, bodyText, images } of articles) {
   if (readError || visible?.title_vi !== article.title_vi || visible.thumbnail_url !== payload.thumbnail_url || text(parseDocument(visible.content_vi)) !== bodyText || JSON.stringify(imageUrls(visible.content_vi)) !== JSON.stringify(images.map(url => hosted.get(url)))) {
     throw Error(`Public verification failed for ${article.slug}.`);
   }
-  console.log(`Published and verified: /journal/${article.slug}`);
+  console.log(`Published and verified: /tin-tuc/${article.slug}`);
 }
 console.log(`${articles.length} articles published, ${hosted.size} original image URLs verified.`);

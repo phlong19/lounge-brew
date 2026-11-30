@@ -139,6 +139,15 @@
     "until": "to",
     "ended": "This performance has ended."
   },
+  "Listing": {
+    "pagination": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {number}",
+    "view": "Article layout",
+    "grid": "Grid",
+    "list": "List"
+  },
   "Stories": {
     "title": "Stories from Trixie",
     "description": "A little reading before we meet again.",
@@ -350,8 +359,11 @@
     "empty": "New minishows will be announced here."
   },
   "EventView": {
-    "normalLabel": "Show standard cards",
-    "normalHint": "Enable to view standard event cards.",
-    "ticketHint": "Disable to view concert tickets."
+    "viewLabel": "Event view",
+    "showcase": "Ticket showcase",
+    "carousel": "Ticket carousel",
+    "normal": "Standard cards",
+    "pause": "Pause ticket showcase",
+    "play": "Play ticket showcase"
   }
 }

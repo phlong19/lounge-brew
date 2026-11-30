@@ -13,7 +13,8 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, Paginati
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableEmpty, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Typography } from "@/components/ui/typography";
-import { filterEvents, paginationPages, venueDateParts, type EditableEvent } from "@/lib/admin/event-list";
+import { paginationPages } from "@/lib/pagination";
+import { filterEvents, venueDateParts, type EditableEvent } from "@/lib/admin/event-list";
 import { adminStyles as s } from "@/lib/ui/admin-styles";
 
 const pageSize = 6;

@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 export async function HomeIntroduction({ locale }: { locale: AppLocale }) {
   const t = await getTranslations("PreservedHome");
-  return <Section id="introduction" data-home-section="introduction" aria-labelledby="introduction-heading" className="py-0 md:py-0">
+  return <Section id="dich-vu" data-home-section="introduction" aria-labelledby="introduction-heading" className="py-0 md:py-0">
     <Container className={dayStyles.heading}>
       <Reveal><Stack gap="md"><Typography as="h2" variant="title" id="introduction-heading">{t("dayTitle")}</Typography><Typography variant="lead" className="max-w-2xl">{t("dayDescription")}</Typography></Stack></Reveal>
     </Container>

@@ -14,11 +14,11 @@ export async function PATCH(request:Request,{params}:Context){try{
  if(!raw.expectedUpdatedAt)throw new AdminApiError("Thiếu phiên bản bài viết.");
  const old=await supabase.from("articles").select("slug").eq("id",id).maybeSingle();databaseFailure(old.error);if(!old.data)throw new AdminApiError("Không tìm thấy bài viết.",404);
  const item=await commitContent(supabase,"article",id,payload as Record<string,unknown>,raw);
- revalidatePath("/journal");revalidatePath("/");revalidatePath(`/journal/${old.data.slug}`);revalidatePath(`/journal/${item.slug}`);return NextResponse.json({item});
+ revalidatePath("/tin-tuc");revalidatePath("/");revalidatePath(`/tin-tuc/${old.data.slug}`);revalidatePath(`/tin-tuc/${item.slug}`);return NextResponse.json({item});
 }catch(error){return apiFailure(error);}}
 export async function DELETE(request:Request,{params}:Context){try{
  assertSameOrigin(request);const {supabase}=await requireContentStaff(request);const id=eventId((await params).id);const raw=await readJson(request);
  if(typeof raw.expectedUpdatedAt!=="string"||!Number.isFinite(Date.parse(raw.expectedUpdatedAt)))throw new AdminApiError("Thiếu phiên bản bài viết.");
  const result=await supabase.from("articles").delete().eq("id",id).eq("updated_at",raw.expectedUpdatedAt).select("slug").maybeSingle();databaseFailure(result.error);if(!result.data)throw new AdminApiError("Bài viết đã thay đổi hoặc không tồn tại. Vui lòng tải lại.",409);
- revalidatePath("/journal");revalidatePath("/");revalidatePath(`/journal/${result.data.slug}`);cleanupAfterResponse();return NextResponse.json({ok:true});
+ revalidatePath("/tin-tuc");revalidatePath("/");revalidatePath(`/tin-tuc/${result.data.slug}`);cleanupAfterResponse();return NextResponse.json({ok:true});
 }catch(error){return apiFailure(error);}}

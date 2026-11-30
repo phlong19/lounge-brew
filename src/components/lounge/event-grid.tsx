@@ -7,9 +7,9 @@ import {formatDate} from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { eventCardStyles } from "@/lib/ui/home-styles";
 import {useTranslations} from "next-intl";
-import {useId, useState} from "react";
 
-import { Button } from "@/components/ui/button";
+import { ListingPagination } from "@/components/ui/listing-pagination";
+import { paginate } from "@/lib/pagination";
 import { Icon } from "@/components/ui/icon";
 import { Article, Grid, Inline, Stack, Surface } from "@/components/ui/layout";
 import { AppLink } from "@/components/ui/link";
@@ -22,14 +22,14 @@ import type { AppLocale } from "@/i18n/config";
 export function EventGrid({
   locale,
   compact = false,
+  requestedPage,
 }: {
   locale: AppLocale;
   compact?: boolean;
+  requestedPage?: string | string[];
 }) {
   const t=useTranslations("Shows");
   const query=useQuery(publicEventsOptions());
-  const [limit, setLimit] = useState(6);
-  const gridId = useId();
   const events=localizeEvents(locale,query.data??[]);
   if(query.data===undefined)return <PublicQueryState error={query.isError} english={locale==="en"} retry={()=>void query.refetch()} />;
   if (!events.length)
@@ -38,20 +38,20 @@ export function EventGrid({
         {t("empty")}
       </Typography>
     );
+  const { items, page, totalPages } = paginate(events, requestedPage, 8);
   return (
     <Stack gap="xl">
     <Grid
-      id={gridId}
       className={
         compact
           ? "grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"
-          : "grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
+          : "grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4"
       }
     >
-      {events.slice(0, limit).map((event) => (
+      {items.map((event) => (
         <Article key={event.id} className="group">
           <AppLink
-            href={`/events/${event.id}`}
+            href={`/mini-show/${event.id}`}
             className={cn(eventCardStyles.base,eventCardStyles.light)}
             aria-label={`${event.performerName} · ${formatDate(event.eventDate)}`}
           >
@@ -65,11 +65,7 @@ export function EventGrid({
                   alt={t("poster", { artist: event.performerName })}
                   fill
                   fit="cover"
-                  sizes={
-                    compact
-                      ? "(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw"
-                      : "(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
-                  }
+                  sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw"
                   className={eventCardStyles.image}
                 />
               ) : (
@@ -109,11 +105,7 @@ export function EventGrid({
         </Article>
       ))}
     </Grid>
-    {limit < events.length ? (
-      <Button variant="outline" className="self-center" aria-controls={gridId} onClick={() => setLimit(value => value + 6)}>
-        {t("loadMore")}
-      </Button>
-    ) : null}
+    <ListingPagination page={page} totalPages={totalPages} pathname="/mini-show" anchor="lich-dien" />
     </Stack>
   );
 }

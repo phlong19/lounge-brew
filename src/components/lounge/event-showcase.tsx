@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { memo, useEffect, useEffectEvent, useId, useMemo, useRef, useState, type PointerEvent } from "react";
+import { memo, useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
 
 import { EventTicket } from "@/components/lounge/home-ticket-shows";
 import { PublicQueryState } from "@/components/lounge/public-query-state";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Container, Grid, Section, Stack, Surface } from "@/components/ui/layout";
 import { Typography } from "@/components/ui/typography";
 import type { AppLocale } from "@/i18n/config";
+import type { LocalizedEvent } from "@/types/domain";
 import { scriptHeadingFont } from "@/lib/fonts";
 import { localizeEvents } from "@/lib/menu/map-menu";
 import { publicEventsOptions } from "@/lib/public/query";
@@ -18,24 +19,27 @@ import { cn } from "@/lib/utils";
 
 const pageSize = 6;
 const ShowcaseTicket = memo(EventTicket);
-// Two static utility groups give each drag step 128 positions without inline styles.
+// Three utility groups give each card step subpixel resolution without inline styles.
 const ticketFractionMajor = [
-  "[--fraction-major:0]", "[--fraction-major:0.0625]", "[--fraction-major:0.125]", "[--fraction-major:0.1875]",
-  "[--fraction-major:0.25]", "[--fraction-major:0.3125]", "[--fraction-major:0.375]", "[--fraction-major:0.4375]",
-  "[--fraction-major:0.5]", "[--fraction-major:0.5625]", "[--fraction-major:0.625]", "[--fraction-major:0.6875]",
-  "[--fraction-major:0.75]", "[--fraction-major:0.8125]", "[--fraction-major:0.875]", "[--fraction-major:0.9375]",
+  "[--fraction-major:0]", "[--fraction-major:0.125]", "[--fraction-major:0.25]", "[--fraction-major:0.375]",
+  "[--fraction-major:0.5]", "[--fraction-major:0.625]", "[--fraction-major:0.75]", "[--fraction-major:0.875]",
+] as const;
+const ticketFractionMiddle = [
+  "[--fraction-middle:0]", "[--fraction-middle:0.015625]", "[--fraction-middle:0.03125]", "[--fraction-middle:0.046875]",
+  "[--fraction-middle:0.0625]", "[--fraction-middle:0.078125]", "[--fraction-middle:0.09375]", "[--fraction-middle:0.109375]",
 ] as const;
 const ticketFractionMinor = [
-  "[--fraction-minor:0]", "[--fraction-minor:0.0078125]", "[--fraction-minor:0.015625]", "[--fraction-minor:0.0234375]",
-  "[--fraction-minor:0.03125]", "[--fraction-minor:0.0390625]", "[--fraction-minor:0.046875]", "[--fraction-minor:0.0546875]",
+  "[--fraction-minor:0]", "[--fraction-minor:0.001953125]", "[--fraction-minor:0.00390625]", "[--fraction-minor:0.005859375]",
+  "[--fraction-minor:0.0078125]", "[--fraction-minor:0.009765625]", "[--fraction-minor:0.01171875]", "[--fraction-minor:0.013671875]",
 ] as const;
-const subdivisions = ticketFractionMajor.length * ticketFractionMinor.length;
+const fractionBase = ticketFractionMinor.length;
+const subdivisions = fractionBase ** 3;
 const ticketSteps = [
   "[--step:-4] z-[9]", "[--step:-3] z-[8]", "[--step:-2] z-[7]", "[--step:-1] z-[6]",
   "[--step:0] z-[5]", "[--step:1] z-[4]", "[--step:2] z-[3]", "[--step:3] z-[2]", "[--step:4] z-[1]",
 ] as const;
 const ticketPose = [
-  "[--distance:calc(var(--step)_-_var(--fraction-major)_-_var(--fraction-minor))]",
+  "[--distance:calc(var(--step)_-_var(--fraction-major)_-_var(--fraction-middle)_-_var(--fraction-minor))]",
   "[--yaw:clamp(-20deg,calc(var(--distance)_*_15deg),22deg)]",
   "[--depth:calc(max(0,var(--distance))_*_-30px)]",
   "[--size:clamp(.84,calc(1_-_var(--distance)_*_.04),1.04)]",
@@ -57,13 +61,46 @@ type Gesture = {
 
 export function EventShowcase({ locale, title }: { locale: AppLocale; title: string }) {
   const shows = useTranslations("Shows");
+  const titleId = useId();
   const { data, dataUpdatedAt, isError, refetch } = useQuery(publicEventsOptions());
+  const events = useMemo(
+    () => localizeEvents(locale, data ?? [], new Date(dataUpdatedAt)),
+    [data, dataUpdatedAt, locale],
+  );
+
+  return (
+    <Section aria-labelledby={titleId} className={cn(ticketStyles.section, "py-7 md:py-10")}>
+      <Container className="max-w-[1440px]">
+        <Typography as="h1" variant="display" id={titleId} className={cn(scriptHeadingFont.className, "text-center md:text-left")}>
+          {title}
+        </Typography>
+      </Container>
+      {data === undefined || !events.length ? (
+        <Container className="pt-6 text-center">
+          {data === undefined ? <PublicQueryState error={isError} english={locale === "en"} retry={() => void refetch()} /> : <Typography>{shows("empty")}</Typography>}
+        </Container>
+      ) : (
+        <TicketShowcase events={events} locale={locale} title={title} />
+      )}
+    </Section>
+  );
+}
+
+export function TicketShowcase({ events, locale, title, loop = false, autoplay = false }: {
+  events: LocalizedEvent[];
+  locale: AppLocale;
+  title: string;
+  loop?: boolean;
+  autoplay?: boolean;
+}) {
+  const shows = useTranslations("Shows");
   const [limit, setLimit] = useState(pageSize);
   const [position, setPosition] = useState(subdivisions);
   const [moving, setMoving] = useState(false);
   const [touchOrigin, setTouchOrigin] = useState<string>();
   const positionRef = useRef(1);
   const animation = useRef(0);
+  const lastAdvance = useRef(0);
   const dragFrame = useRef(0);
   const gesture = useRef<Gesture | null>(null);
   const dragged = useRef(false);
@@ -75,33 +112,35 @@ export function EventShowcase({ locale, title }: { locale: AppLocale; title: str
     cancelAnimationFrame(dragFrame.current);
   }, []);
 
-  const events = useMemo(
-    () => localizeEvents(locale, data ?? [], new Date(dataUpdatedAt)),
-    [data, dataUpdatedAt, locale],
-  );
-  const visible = events.slice(0, limit);
+  const visible = loop ? events : events.slice(0, limit);
   const hasMore = visible.length < events.length;
+  const wraps = loop && visible.length > 1;
   const last = Math.max(0, visible.length - Number(!hasMore));
-  const quantized = Math.min(position, last * subdivisions);
+  const quantized = wraps ? position : Math.min(position, last * subdivisions);
   const active = Math.round(quantized / subdivisions);
   const anchor = Math.floor(quantized / subdivisions);
-  const fraction = quantized % subdivisions;
+  const fraction = quantized - anchor * subdivisions;
+
+  function bound(value: number) {
+    return wraps ? value : Math.max(0, Math.min(value, last));
+  }
 
   function paintPosition() {
     setPosition(Math.round(positionRef.current * subdivisions));
   }
 
   function updatePosition(next: number) {
-    positionRef.current = Math.max(0, Math.min(next, last));
+    positionRef.current = bound(next);
     paintPosition();
   }
 
   function select(target: number, coasting = false) {
+    lastAdvance.current = performance.now();
     cancelAnimationFrame(animation.current);
     cancelAnimationFrame(dragFrame.current);
     dragFrame.current = 0;
-    const to = Math.max(0, Math.min(target, last));
-    const from = Math.min(positionRef.current, last);
+    const to = bound(target);
+    const from = bound(positionRef.current);
     if (from === to || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       updatePosition(to);
       setMoving(false);
@@ -123,17 +162,18 @@ export function EventShowcase({ locale, title }: { locale: AppLocale; title: str
 
   function startDrag(id: number, x: number, y: number, time: number, target: EventTarget | null, area: HTMLElement) {
     dragged.current = false;
-    if (!(target instanceof Element) || target.closest("button:not([data-showcase-select])")) return false;
+    if (!wraps && last === 0) return;
+    if (!(target instanceof Element) || target.closest("button:not([data-showcase-select])")) return;
     const ticket = area.querySelector<HTMLElement>("[data-showcase-ticket]");
-    if (!ticket) return false;
+    if (!ticket) return;
     const stride = getComputedStyle(ticket).getPropertyValue("--stride");
     const spacing = ticket.offsetWidth * Number.parseFloat(stride) / 100;
-    if (!spacing) return false;
+    if (!spacing) return;
 
     gesture.current = {
       id, x, y, spacing,
       originTicket: target.closest<HTMLElement>("[data-showcase-ticket]")?.dataset.showcaseTicket,
-      position: Math.min(positionRef.current, last),
+      position: bound(positionRef.current),
       lastX: x,
       lastTime: time,
       velocity: 0,
@@ -154,7 +194,7 @@ export function EventShowcase({ locale, title }: { locale: AppLocale; title: str
       if (Math.abs(deltaX) < 6) return false;
       cancelAnimationFrame(animation.current);
       start.horizontal = true;
-      start.position = Math.min(positionRef.current, last);
+      start.position = bound(positionRef.current);
       dragged.current = true;
       capture(start);
       setMoving(true);
@@ -166,7 +206,7 @@ export function EventShowcase({ locale, title }: { locale: AppLocale; title: str
       start.lastX = x;
       start.lastTime = time;
     }
-    positionRef.current = Math.max(0, Math.min(start.position - deltaX / start.spacing, last));
+    positionRef.current = bound(start.position - deltaX / start.spacing);
     if (!dragFrame.current) {
       dragFrame.current = requestAnimationFrame(() => {
         dragFrame.current = 0;
@@ -218,6 +258,49 @@ export function EventShowcase({ locale, title }: { locale: AppLocale; title: str
     setTouchOrigin(undefined);
   });
 
+  const advanceAutomatically = useEffectEvent((area: HTMLElement, time: number, elapsed: number, hover: MediaQueryList) => {
+    if (document.hidden || moving || gesture.current?.horizontal || area.contains(document.activeElement)) return;
+    if (hover.matches && area.matches(":hover")) return;
+    if (lastAdvance.current && time - lastAdvance.current < 900) return;
+    updatePosition(positionRef.current + elapsed * 0.00016);
+  });
+
+  useEffect(() => {
+    const area = stage.current;
+    if (!autoplay || !wraps || !area) return;
+
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const hover = window.matchMedia("(hover: hover)");
+    let inView = false;
+    let frameId = 0;
+    let previousTime = 0;
+
+    const tick = (time: number) => {
+      if (previousTime) advanceAutomatically(area, time, Math.min(time - previousTime, 50), hover);
+      previousTime = time;
+      frameId = requestAnimationFrame(tick);
+    };
+
+    function sync() {
+      cancelAnimationFrame(frameId);
+      previousTime = 0;
+      if (inView && !motion.matches) frameId = requestAnimationFrame(tick);
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= 0.35;
+      sync();
+    }, { threshold: 0.35 });
+
+    observer.observe(area);
+    motion.addEventListener("change", sync);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener("change", sync);
+      cancelAnimationFrame(frameId);
+    };
+  }, [autoplay, wraps]);
+
   const hasTickets = visible.length > 0;
   useEffect(() => {
     const area = stage.current;
@@ -238,20 +321,16 @@ export function EventShowcase({ locale, title }: { locale: AppLocale; title: str
     };
   }, [hasTickets]);
 
-  const slots = hasMore ? [...visible, null] : visible;
+  // Use continuous positions so crossing the first or last show does not jump.
+  const positions = ticketSteps
+    .map((_, index) => anchor + index - Math.floor(ticketSteps.length / 2))
+    .filter((slot) => wraps || (slot >= 0 && slot <= last));
+  const heldPosition = Number(touchOrigin);
+  if (touchOrigin !== undefined && !positions.includes(heldPosition) && (wraps || (heldPosition >= 0 && heldPosition <= last))) {
+    positions.push(heldPosition);
+  }
 
   return (
-    <Section aria-labelledby={`${id}-title`} className={cn(ticketStyles.section, "py-7 md:py-10")}>
-      <Container className="max-w-[1440px]">
-        <Typography as="h1" variant="display" id={`${id}-title`} className={cn(scriptHeadingFont.className, "text-center md:text-left")}>
-          {title}
-        </Typography>
-      </Container>
-      {data === undefined || !visible.length ? (
-        <Container className="pt-6 text-center">
-          {data === undefined ? <PublicQueryState error={isError} english={locale === "en"} retry={() => void refetch()} /> : <Typography>{shows("empty")}</Typography>}
-        </Container>
-      ) : (
         <Surface
           ref={stage}
           role="group"
@@ -298,20 +377,20 @@ export function EventShowcase({ locale, title }: { locale: AppLocale; title: str
           >
             <Grid gap="none" className={cn(
               "justify-items-center pt-12 pb-8 perspective-[1750px] sm:pt-20 sm:pb-16 lg:pt-24 lg:pb-20",
-              ticketFractionMajor[Math.floor(fraction / ticketFractionMinor.length)],
-              ticketFractionMinor[fraction % ticketFractionMinor.length],
+              ticketFractionMajor[Math.floor(fraction / fractionBase ** 2)],
+              ticketFractionMiddle[Math.floor(fraction / fractionBase) % fractionBase],
+              ticketFractionMinor[fraction % fractionBase],
             )}>
-              {slots.map((event, position) => {
-                const ticketId = event?.id ?? "more";
+              {positions.map((position) => {
+                const event = visible[wraps ? ((position % visible.length) + visible.length) % visible.length : position];
+                const ticketId = String(position);
                 const offset = position - anchor;
                 const outOfView = Math.abs(offset) > 4;
-                // Touch events stay targeted at the element where the gesture began.
-                if (outOfView && touchOrigin !== ticketId) return null;
                 const selected = !moving && position === active;
-                const selectable = !selected && Math.abs(position - active) <= 3;
+                const selectable = !selected && !outOfView && Math.abs(position - active) <= 3;
 
                 return (
-                  <Surface key={ticketId} data-showcase-ticket={ticketId} data-showcase-active={selected ? "" : undefined} className={cn(
+                  <Surface key={wraps ? ticketId : (event?.id ?? "more")} data-showcase-ticket={ticketId} data-showcase-active={selected ? "" : undefined} className={cn(
                     "relative col-start-1 row-start-1 w-[clamp(14.25rem,63vw,18rem)] lg:w-[20rem] self-start origin-center will-change-transform",
                     "[--stride:78%] [--rise:-44px] sm:[--stride:89%] sm:[--rise:-65px] lg:[--stride:94%] lg:[--rise:-76px]",
                     outOfView ? "invisible" : ticketSteps[offset + 4],
@@ -352,7 +431,5 @@ export function EventShowcase({ locale, title }: { locale: AppLocale; title: str
             </Grid>
           </Surface>
         </Surface>
-      )}
-    </Section>
   );
 }

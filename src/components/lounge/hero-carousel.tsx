@@ -95,7 +95,7 @@ export function HeroCarousel() {
           </Typography></Reveal>
           <Reveal delay={2}><Inline gap="sm" className="pt-2">
             <ReservationButton variant="secondary" size="lg">{t("book")}<Icon name="arrowUpRight" /></ReservationButton>
-            <Button asChild variant="outline" size="lg"><AppLink href="/events">{t("lineup")}<Icon name="arrowRight" /></AppLink></Button>
+            <Button asChild variant="outline" size="lg"><AppLink href="/mini-show">{t("lineup")}<Icon name="arrowRight" /></AppLink></Button>
           </Inline></Reveal>
         </Stack>
       </Container>

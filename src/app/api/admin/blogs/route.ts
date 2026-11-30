@@ -12,5 +12,5 @@ export async function GET(request:Request){try{
 export async function POST(request:Request){try{
  assertSameOrigin(request);const {supabase}=await requireContentStaff(request);const raw=await readJson(request);const payload=blogPayload(contentEnvelope(raw).data);
  const item=await commitContent(supabase,"article",null,payload as Record<string,unknown>,raw);
- revalidatePath("/journal");revalidatePath("/");return NextResponse.json({item},{status:201});
+ revalidatePath("/tin-tuc");revalidatePath("/");return NextResponse.json({item},{status:201});
 }catch(error){return apiFailure(error);}}

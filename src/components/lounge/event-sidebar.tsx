@@ -23,7 +23,7 @@ export function EventSidebar({currentId,locale}:{currentId:string;locale:AppLoca
  return <Surface className={s.sidebar} data-event-sidebar onPointerEnter={event=>{if(event.pointerType==="mouse")setHovered(true);}} onPointerMove={event=>{if(event.pointerType==="mouse")setHovered(true);}} onPointerLeave={()=>setHovered(false)}>
   <Carousel label={locale==="vi"?"Sự kiện khác":"Other events"} orientation="vertical" visibleSlides={4} autoScroll paused={hovered} headerClassName={s.relatedBanner} compactControls showCounter={false}
    heading={<Typography as="h2" variant="subheading" className={s.relatedHeading}>{locale==="vi"?"Sự kiện khác":"Other events"}</Typography>}>
-   {events.map(event=><CarouselItem key={event.id}><AppLink href={"/events/"+event.id} className={s.card} data-related-event>
+   {events.map(event=><CarouselItem key={event.id}><AppLink href={"/mini-show/"+event.id} className={s.card} data-related-event>
     <Surface className={s.thumbnail}>{event.coverImageUrl ? <Media src={event.coverImageUrl} alt="" fill fit="contain" sizes="76px" /> : <Icon name="music" className="m-auto size-6" />}</Surface>
     <Stack gap="sm"><Typography as="h3" variant="small" className={s.title}>{event.title}</Typography>
      <Inline gap="xs" className={s.metadata}><Inline gap="xs"><Icon name="calendar" className="size-3.5" /><Typography as="time" dateTime={event.eventDate} variant="caption">{formatDate(event.eventDate)}</Typography></Inline><Inline gap="xs"><Icon name="clock" className="size-3.5" /><Typography as="span" variant="caption">{timeFormat.format(new Date(event.eventDate))}</Typography></Inline></Inline>

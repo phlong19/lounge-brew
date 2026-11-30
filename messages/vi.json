@@ -139,6 +139,15 @@
     "until": "đến",
     "ended": "Đêm nhạc này đã diễn ra."
   },
+  "Listing": {
+    "pagination": "Phân trang",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "page": "Trang {number}",
+    "view": "Cách hiển thị bài viết",
+    "grid": "Lưới",
+    "list": "Danh sách"
+  },
   "Stories": {
     "title": "Chuyện ở Trixie",
     "description": "Đọc một chút, rồi hẹn nhau ở đây.",
@@ -350,8 +359,11 @@
     "empty": "Lịch minishow mới sẽ được cập nhật tại đây."
   },
   "EventView": {
-    "normalLabel": "Hiển thị dạng thẻ thông thường",
-    "normalHint": "Bật để xem dạng thẻ thông thường.",
-    "ticketHint": "Tắt để xem dạng vé đêm nhạc."
+    "viewLabel": "Cách hiển thị sự kiện",
+    "showcase": "Vé phối cảnh",
+    "carousel": "Băng chuyền vé",
+    "normal": "Thẻ thông thường",
+    "pause": "Tạm dừng trình chiếu vé",
+    "play": "Phát trình chiếu vé"
   }
 }

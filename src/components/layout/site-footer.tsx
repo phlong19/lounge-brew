@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 export async function SiteFooter({ compact = false, reveal = false }: { compact?: boolean; reveal?: boolean }) {
   const [t, nav, home, locale] = await Promise.all([getTranslations("Site"), getTranslations("Navigation"), getTranslations("PreservedHome"), getLocale()]);
-  return <SiteFooterFrame id={compact ? undefined : "contact"} data-home-section={compact ? undefined : "contact"} className={cn(footerStyles.frame, compact && "pt-6 md:pt-8")}>
+  return <SiteFooterFrame id={compact ? undefined : "lien-he"} data-home-section={compact ? undefined : "contact"} className={cn(footerStyles.frame, compact && "pt-6 md:pt-8")}>
     <Container>
       {!compact ? <Grid className="items-start gap-10 md:grid-cols-2 lg:grid-cols-[1fr_1.15fr_1fr]">
         <Reveal enabled={reveal}><Stack gap="lg">
@@ -39,7 +39,7 @@ export async function SiteFooter({ compact = false, reveal = false }: { compact?
       </Grid> : null}
       <Reveal enabled={reveal} delay={3}><Inline className={cn("justify-between gap-y-2", !compact && "mt-8")} gap="lg">
         <Typography variant="small" tone="muted">© {new Date().getFullYear()} {t("copyright")}</Typography>
-        <Inline gap="lg" className="text-sm"><AppLink href="/menu" className={footerStyles.navLink}>{nav("menu")}</AppLink><AppLink href="/events" className={footerStyles.navLink}>{nav("events")}</AppLink><AppLink href="#" className={footerStyles.navLink}>{nav("video")}</AppLink><AppLink href="/journal" className={footerStyles.navLink}>{nav("news")}</AppLink></Inline>
+        <Inline gap="lg" className="text-sm"><AppLink href="/menu-trixie" className={footerStyles.navLink}>{nav("menu")}</AppLink><AppLink href="/mini-show" className={footerStyles.navLink}>{nav("events")}</AppLink><AppLink href="/#video" className={footerStyles.navLink}>{nav("video")}</AppLink><AppLink href="/tin-tuc" className={footerStyles.navLink}>{nav("news")}</AppLink></Inline>
       </Inline></Reveal>
     </Container>
   </SiteFooterFrame>;

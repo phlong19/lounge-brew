@@ -17,7 +17,7 @@ export async function HomeVenue() {
           <Reveal>
             <Stack gap="lg">
               <Typography variant="lead" className="max-w-xl">{t("storyDescription")}</Typography>
-              <AppLink href="#contact" className="inline-flex min-h-11 w-fit items-center gap-3 font-medium hover:underline">{t("storyLink")}<Icon name="arrowDown" /></AppLink>
+              <AppLink href="#lien-he" className="inline-flex min-h-11 w-fit items-center gap-3 font-medium hover:underline">{t("storyLink")}<Icon name="arrowDown" /></AppLink>
             </Stack>
           </Reveal>
         </Grid>

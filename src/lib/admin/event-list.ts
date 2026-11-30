@@ -21,8 +21,3 @@ export function filterEvents(items: EditableEvent[], filters: EventFilters, now:
       && (filters.year === "all" || date?.year === filters.year);
   }).sort((a, b) => (filters.scope === "past" ? -1 : 1) * (new Date(a.event_date).getTime() - new Date(b.event_date).getTime()));
 }
-export function paginationPages(current: number, total: number): (number | "gap-left" | "gap-right")[] {
-  if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
-  const middle = Array.from({ length: total - 2 }, (_, index) => index + 2).filter(page => Math.abs(page - current) <= 1 || (current <= 3 && page <= 4) || (current >= total - 2 && page >= total - 3));
-  return [1, ...(middle[0] > 2 ? ["gap-left" as const] : []), ...middle, ...(middle.at(-1)! < total - 1 ? ["gap-right" as const] : []), total];
-}

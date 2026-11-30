@@ -34,7 +34,7 @@ async function mutate(request:Request, props:Props) {
     if (merged.end_date && Date.parse(merged.end_date) < Date.parse(merged.event_date)) throw new AdminApiError("Giờ kết thúc phải sau giờ bắt đầu.");
     if (!merged.cover_asset_id && !merged.cover_image_url) throw new AdminApiError("Vui lòng chọn ảnh chương trình.");
     const item=await commitContent(supabase,"event",id,payload,{...raw,expectedUpdatedAt:expected||current.data.updated_at});
-    revalidateTag("upcoming-events",{expire:0}); revalidatePath("/"); revalidatePath("/events"); revalidatePath(`/events/${current.data.public_id || id}`);
+    revalidateTag("upcoming-events",{expire:0}); revalidatePath("/"); revalidatePath("/mini-show"); revalidatePath(`/mini-show/${current.data.public_id || id}`);
     return NextResponse.json({item});
   } catch(error) { return apiFailure(error); }
 }
@@ -52,7 +52,7 @@ export async function DELETE(request:Request,props:Props) {
   if(result.error?.code==="40001")throw new AdminApiError("Sự kiện đã thay đổi. Vui lòng tải lại trước khi xóa.",409);
   if(result.error?.code==="P0002")throw new AdminApiError("Không tìm thấy sự kiện.",404);
   databaseFailure(result.error);
-  revalidateTag("upcoming-events",{expire:0});revalidatePath("/");revalidatePath("/events");revalidatePath(`/events/${result.data||id}`);
+  revalidateTag("upcoming-events",{expire:0});revalidatePath("/");revalidatePath("/mini-show");revalidatePath(`/mini-show/${result.data||id}`);
   let pending=true;
   try {pending=(await drainMediaDeletionJobs())>0;} catch { /* durable jobs retry on the next upload/deletion */ }
   return NextResponse.json({deleted:true,mediaCleanupPending:pending});
