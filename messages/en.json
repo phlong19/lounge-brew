@@ -222,7 +222,7 @@
     "submit": "Send request",
     "submitting": "Sending…",
     "receivedTitle": "Request received",
-    "receivedMessage": "Our staff will review and confirm your booking. Your table is not confirmed yet.",
+    "receivedMessage": "We’ll review and confirm your request.",
     "submitUnavailable": "Unable to send your request. Please try again.",
     "rateLimited": "Too many requests. Please try again later or call Trixie.",
     "requestChanged": "The request changed. Please edit and send it again.",
@@ -365,5 +365,20 @@
     "normal": "Standard cards",
     "pause": "Pause ticket showcase",
     "play": "Play ticket showcase"
+  },
+  "Contact": {
+    "title": "Contact",
+    "details": "Contact details",
+    "formTitle": "Send an inquiry",
+    "name": "Full name",
+    "phone": "Phone number",
+    "email": "Email",
+    "message": "Message",
+    "send": "Send",
+    "optional": "optional",
+    "nameRequired": "Enter your full name.",
+    "phoneInvalid": "Enter a valid phone number with 7–15 digits.",
+    "emailInvalid": "Enter a valid email address.",
+    "messageRequired": "Enter your message."
   }
 }

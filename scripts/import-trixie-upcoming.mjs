@@ -13,6 +13,12 @@ const require=createRequire(import.meta.url);
 const sharp=require("sharp");
 const apply=process.argv.includes("--apply");
 const past=process.argv.includes("--past");
+const replacementArg=process.argv.find(arg=>arg.startsWith("--replace="));
+const replacementIds=replacementArg?.match(/^--replace=(\d+):(\d+)$/)?.slice(1);
+if(replacementArg&&(!replacementIds||past||replacementIds[0]===replacementIds[1])){
+ throw Error("Use --replace=OLD_SOURCE_ID:NEW_SOURCE_ID for an upcoming show.");
+}
+let replacement;
 const limit=past?Math.min(100,Math.max(1,Number(process.argv.find(arg=>arg.startsWith("--limit="))?.split("=")[1])||20)):Infinity;
 const sourceBytes=new Map();
 const base=process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -30,9 +36,10 @@ async function official(url) {
 let db,publicDb;
 const known=new Set();
 const activeSchedules=[];
-if(apply||past||process.env.SUPABASE_SECRET_KEY){
+if(apply||past||replacementIds||process.env.SUPABASE_SECRET_KEY){
 const secret=process.env.SUPABASE_SECRET_KEY;
-if(!secret?.startsWith("sb_secret_"))throw Error("A configured Supabase secret key is required for import checks.");
+if(!secret)throw Error("SUPABASE_SECRET_KEY is missing from this checkout’s environment.");
+if(!secret.startsWith("sb_secret_"))throw Error("SUPABASE_SECRET_KEY must be a Supabase sb_secret_ key.");
 db=createClient(base,secret,{auth:{persistSession:false,autoRefreshToken:false}});
 publicDb=createClient(base,publicKey,{auth:{persistSession:false}});
 const existing=await db.from("events").select("id,source_id,updated_at,performer_name,event_date,end_date,status,is_active,is_deleted").limit(10000);
@@ -41,6 +48,15 @@ for(const row of existing.data) {
  known.add(row.source_id);
  if(row.status === "ready" && row.is_active && !row.is_deleted && row.event_date) activeSchedules.push(row);
 }
+}
+if(replacementIds){
+ const [oldId,newId]=replacementIds;
+ replacement=activeSchedules.find(row=>row.source_id===oldId);
+ if(!replacement||Date.parse(replacement.event_date)<=Date.now()||known.has(newId)){
+  throw Error("Replacement requires an active upcoming old show and an unused new source ID.");
+ }
+ const bookings=await db.from("reservations").select("id",{count:"exact",head:true}).eq("event_id",replacement.id);
+ if(bookings.error||bookings.count!==0)throw Error("Cannot replace a show with linked reservations.");
 }
 const events=[],skipped=[];
 const fromManifest=process.argv.includes("--from-manifest");
@@ -72,6 +88,7 @@ if(past)listings.sort((a,b)=>(titleDate(b.title_vi)||"").localeCompare(titleDate
 
 
 for(const item of listings){
+ if(replacementIds&&item.source_id!==replacementIds[1])continue;
  if(past&&events.length>=limit)break;
  if(known.has(item.source_id)){console.log("Existing record preserved:",item.source_id);continue;}
  if(past&&titleDate(item.title_vi)&&Date.parse(titleDate(item.title_vi)+"T00:00:00+07:00")>Date.now())continue;
@@ -86,7 +103,9 @@ for(const item of listings){
  if(titleDate && !article.event_date.startsWith(titleDate[3]+"-"+titleDate[2]+"-"+titleDate[1]))throw Error("Title/schedule mismatch: "+item.source_id);
  if(!past) {
   const start = Date.parse(article.event_date), end = Date.parse(article.end_date);
+  if(replacement&&start!==Date.parse(replacement.event_date))throw Error("Replacement does not match the existing slot.");
   const overlap = [...activeSchedules, ...events].find(event => {
+   if(replacement&&event.id===replacement.id)return false;
    const existingStart = Date.parse(event.event_date);
    const existingEnd = event.end_date ? Date.parse(event.end_date) : existingStart;
    return start === existingStart || (start < existingEnd && end > existingStart);
@@ -114,6 +133,7 @@ for(const item of listings){
  }catch(error){if(!past)throw error;skipped.push({source_id:item.source_id,reason:error.message});console.log("Skipped archive:",item.source_id,error.message);}
 }
 }
+if(replacementIds&&events.length!==1)throw Error("Could not verify exactly one replacement show.");
 const dir="supabase/imports";
 fs.mkdirSync(dir,{recursive:true});
 const manifestName=process.argv.find(arg=>arg.startsWith("--manifest="))?.slice("--manifest=".length)|| (past?"past-2026-10-31.json":"upcoming-2026-10-30.json");
@@ -165,7 +185,11 @@ for(const event of events){
   const image=await upload(url,event.title_vi);
   content=content.split(url.replaceAll("&","&amp;")).join(image.url);
  }
- const saved=await db.from("events").insert({source_id:event.source_id,source_url:event.source_url,title_vi:event.title_vi,title_en:null,performer_name:event.performer_name,event_date:event.event_date,end_date:event.end_date,content_vi:content,content_en:null,cover_asset_id:poster.asset.id,cover_image_url:poster.url,is_active:true,additional_fee:0}).select("id,public_id,content_vi,cover_image_url").single();
+ const record={source_id:event.source_id,source_url:event.source_url,title_vi:event.title_vi,title_en:null,performer_name:event.performer_name,event_date:event.event_date,end_date:event.end_date,content_vi:content,content_en:null,cover_asset_id:poster.asset.id,cover_image_url:poster.url,is_active:true,additional_fee:0};
+ const write=replacement
+  ? db.from("events").update({...record,ticket_palette_override:null}).eq("id",replacement.id).eq("updated_at",replacement.updated_at)
+  : db.from("events").insert(record);
+ const saved=await write.select("id,public_id,content_vi,cover_image_url").single();
  if(saved.error)throw Error("Event save failed for "+event.source_id+": "+saved.error.code);
  const actual=DomUtils.textContent(parseDocument(saved.data.content_vi)).replace(/\s+/g," ").trim();
  if(actual!==event.sourceText)throw Error("Stored article verification failed");

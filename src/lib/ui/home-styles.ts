@@ -34,7 +34,7 @@ export const photoSliderStyles = {
 export const footerStyles = {
   fanpageTitle: "text-lg md:text-xl",
   fanpageLink: "inline-flex items-center gap-2 underline-offset-4 hover:underline focus-visible:underline",
-  fanpageEmbed: "w-full max-w-[340px]",
+  fanpageEmbed: "w-full max-w-[280px]",
   frame: "bg-[#F1EEE7] text-[#15201C] pt-12 pb-4 md:pt-12 md:pb-4",
   contactLink: "inline-flex min-h-11 w-fit items-center gap-3 text-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4",
   navLink: "inline-flex min-h-11 items-center underline-offset-4 hover:underline",
@@ -60,7 +60,7 @@ export const socialIconStyles = {
 export const headerStyles = {
   frame: "sticky top-0 bg-white shadow-[0_4px_14px_-6px_rgba(0,0,0,0.18)]",
   announcementLink: "inline-flex min-h-9 items-center gap-2 rounded-none border-b-2 border-transparent text-sm transition-colors hover:border-[#2E7017] hover:text-[#2E7017]",
-  navLink: "inline-flex min-h-11 items-center gap-2 rounded-none border-b-2 border-transparent py-2 text-sm font-medium text-[#15201C] transition-colors hover:border-[#2E7017] hover:text-[#2E7017] focus-visible:border-[#2E7017] focus-visible:text-[#2E7017] aria-[current=page]:border-[#2E7017] aria-[current=page]:text-[#2E7017] motion-reduce:transition-none",
+  navLink: "inline-flex min-h-11 items-center gap-2 rounded-none border-b-2 border-transparent py-2 text-sm font-medium text-[#15201C] transition-colors hover:border-[#2E7017] hover:text-[#2E7017] focus-visible:outline-none focus-visible:ring-0 focus-visible:border-[#2E7017] focus-visible:text-[#2E7017] aria-[current=page]:border-[#2E7017] aria-[current=page]:text-[#2E7017] motion-reduce:transition-none",
   trigger: "rounded-none border-0 border-b-2 bg-transparent px-0 font-medium hover:bg-transparent focus-visible:bg-transparent aria-[expanded=true]:border-[#2E7017] aria-[expanded=true]:text-[#2E7017]",
   locale: "rounded-none border-0 border-b-2 border-transparent bg-transparent px-2 font-normal hover:border-[#2E7017] hover:bg-transparent hover:text-[#2E7017] aria-pressed:border-[#2E7017] aria-pressed:font-semibold aria-pressed:text-[#2E7017]",
 } as const;
@@ -95,6 +95,8 @@ export const foodStyles = {
 
 
 export const reservationStyles = {
+  receiptHeading: "flex-nowrap gap-3",
+  receiptIcon: "size-12 shrink-0 rounded-full bg-green-100 p-2 text-green-800",
   dialog: "max-w-2xl gap-0 overflow-hidden p-0",
   header: "shrink-0 px-5 pt-5 pb-4 md:px-6",
   body: "min-h-0 overflow-y-auto px-5 pb-5 md:px-6",
@@ -113,4 +115,11 @@ export const archiveStyles = {
   expand: "absolute right-3 bottom-3 size-9 bg-[#15201C]/75 p-2 text-white",
   dialog: "max-w-5xl gap-4 p-4 md:p-6",
   fullPhoto: "relative aspect-[4/3] max-h-[70dvh] w-full bg-[#15201C]",
+} as const;
+
+export const contactStyles = {
+  section: "bg-[#FFFAE7] py-10 md:py-14",
+  grid: "items-start gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]",
+  map: "h-[320px] w-full rounded-md md:h-[400px]",
+  form: "rounded-lg border border-[#15201C]/15 bg-white p-5 md:p-8",
 } as const;

@@ -1,5 +1,12 @@
 import { buttonStyles } from "@/lib/ui/styles";
 export const adminStyles = {
+  reservationStatus: {
+    pending: "w-fit rounded-full bg-amber-100 px-3 py-1 font-medium text-amber-900",
+    confirmed: "w-fit rounded-full bg-green-100 px-3 py-1 font-medium text-green-900",
+    unreachable: "w-fit rounded-full bg-stone-100 px-3 py-1 font-medium text-stone-700",
+    declined: "w-fit rounded-full bg-stone-100 px-3 py-1 font-medium text-stone-700",
+    cancelled: "w-fit rounded-full bg-stone-100 px-3 py-1 font-medium text-stone-700",
+  },
   upcomingBadge: "w-fit rounded px-2 py-0.5 text-xs font-medium bg-[#E5F4EA] text-[#205B3B]",
   pastBadge: "w-fit rounded px-2 py-0.5 text-xs font-medium bg-[#FFF0DB] text-[#8B4B0B]",
   eventFormBody: "min-h-0 flex-1 overflow-y-auto p-6",

@@ -35,15 +35,16 @@ export async function SiteFooter({ compact = false, reveal = false }: { compact?
             { key: "lounge", title: home("loungePage"), href: venue.loungeFacebookUrl },
           ].map((page) => {
             const title = `Fanpage ${page.title}`;
-            const embedHeight = 150;
+            const hasTimeline = page.key === "cafe";
+            const embedHeight = hasTimeline ? 350 : 150;
             const params = new URLSearchParams({
               href: page.href,
-              tabs: "",
-              width: "340",
+              tabs: hasTimeline ? "timeline" : "",
+              width: "280",
               height: String(embedHeight),
-              small_header: "true",
+              small_header: "false",
               adapt_container_width: "true",
-              hide_cover: "true",
+              hide_cover: String(!hasTimeline),
               show_facepile: "false",
             });
 
@@ -58,7 +59,7 @@ export async function SiteFooter({ compact = false, reveal = false }: { compact?
                 <Embed
                   title={title}
                   src={`https://www.facebook.com/plugins/page.php?${params}`}
-                  width={340}
+                  width={280}
                   height={embedHeight}
                   loading="lazy"
                   referrerPolicy="strict-origin-when-cross-origin"

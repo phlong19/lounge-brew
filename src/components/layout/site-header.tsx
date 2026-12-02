@@ -16,7 +16,7 @@ import type { NavigationItem } from "@/types/navigation";
 import { headerStyles } from "@/lib/ui/home-styles";
 import { cn } from "@/lib/utils";
 
-type Props = { compact?: boolean; active?: "home" | "menu" | "events" | "journal" | "admin" };
+type Props = { compact?: boolean; active?: "home" | "menu" | "events" | "journal" | "contact" | "admin" };
 
 export async function SiteHeader({ active, compact = false }: Props) {
   const [t, site] = await Promise.all([getTranslations("Navigation"), getTranslations("Site")]);
@@ -33,7 +33,7 @@ export async function SiteHeader({ active, compact = false }: Props) {
     ]},
     { key:"albums", href:"/#album-anh", label:t("albums") },
     { key:"video", href:"/#video", label:t("video") },
-    { key:"contact", href:"/#lien-he", label:t("contact") },
+    { key:"contact", href:"/lien-he", label:t("contact") },
     { key:"journal", href:"/tin-tuc", label:t("news") },
   ];
   return <>

@@ -13,6 +13,11 @@ export const venue = {
   secondaryPhoneHref: "tel:0888165165",
   mapUrl: "https://www.google.com/maps?cid=1629843242895371718",
   mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d7448.895306395395!2d105.816875!3d21.014767!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x169e5dcb4c596dc6!2sTrixie+Cafe+Lounge!5e0!3m2!1svi!2sus!4v1492253232649",
+  contactEmail: "Trixie.cafe.lounge@gmail.com",
+  contactAddress: {
+    vi: "Tòa nhà Sông Hồng Park View A, tầng M, 165 Thái Hà, Láng Hạ, Đống Đa, Hà Nội",
+    en: "Mezzanine, Song Hong Park View A, 165 Thai Ha, Lang Ha, Dong Da, Hanoi",
+  },
   hours: "07:00 — 23:00",
   facebookUrl: "https://www.facebook.com/TrixieCafe",
   loungeFacebookUrl: "https://www.facebook.com/trixie.cafe.lounge/",

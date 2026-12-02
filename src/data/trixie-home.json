@@ -921,6 +921,66 @@
         "available": true
       },
       "sourceUrl": "https://trixie.com.vn/media/images/album/90256748/335440440_934547487991857_8974721054069221744_n.jpg"
+    },
+    {
+      "id": "7569138-extra-1",
+      "order": 27,
+      "title": "Trung Quân IDOL",
+      "sourceTitle": "MiniShow TRUNG QUÂN IDOL 22-05-2022",
+      "date": "2022-05-22",
+      "image": {
+        "src": "/trixie/archive/7569138-extra-1.webp",
+        "width": 1400,
+        "height": 934,
+        "source": "https://trixie.com.vn/media/images/album/7569138/281782745_5864696070212619_1303337975527179721_n.jpg",
+        "available": true
+      },
+      "sourceUrl": "https://trixie.com.vn/media/images/album/7569138/281782745_5864696070212619_1303337975527179721_n.jpg"
+    },
+    {
+      "id": "7569138-extra-2",
+      "order": 28,
+      "title": "Trung Quân IDOL",
+      "sourceTitle": "MiniShow TRUNG QUÂN IDOL 22-05-2022",
+      "date": "2022-05-22",
+      "image": {
+        "src": "/trixie/archive/7569138-extra-2.webp",
+        "width": 1400,
+        "height": 934,
+        "source": "https://trixie.com.vn/media/images/album/7569138/281791259_5864696056879287_4653281074863187797_n.jpg",
+        "available": true
+      },
+      "sourceUrl": "https://trixie.com.vn/media/images/album/7569138/281791259_5864696056879287_4653281074863187797_n.jpg"
+    },
+    {
+      "id": "12953607-extra-1",
+      "order": 29,
+      "title": "Văn Mai Hương",
+      "sourceTitle": "MiniShow Văn Mai Hương 24-07-2022",
+      "date": "2022-07-24",
+      "image": {
+        "src": "/trixie/archive/12953607-extra-1.webp",
+        "width": 1400,
+        "height": 933,
+        "source": "https://trixie.com.vn/media/images/album/12953607/294054047_6050896004925957_7685470872516517_n.jpg",
+        "available": true
+      },
+      "sourceUrl": "https://trixie.com.vn/media/images/album/12953607/294054047_6050896004925957_7685470872516517_n.jpg"
+    },
+    {
+      "id": "12953607-extra-2",
+      "order": 30,
+      "title": "Văn Mai Hương",
+      "sourceTitle": "MiniShow Văn Mai Hương 24-07-2022",
+      "date": "2022-07-24",
+      "image": {
+        "src": "/trixie/archive/12953607-extra-2.webp",
+        "width": 1400,
+        "height": 933,
+        "source": "https://trixie.com.vn/media/images/album/12953607/294539431_6050896791592545_7354845269797415101_n.jpg",
+        "available": true
+      },
+      "sourceUrl": "https://trixie.com.vn/media/images/album/12953607/294539431_6050896791592545_7354845269797415101_n.jpg"
     }
   ],
   "video": {

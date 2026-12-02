@@ -222,7 +222,7 @@
     "submit": "Gửi yêu cầu",
     "submitting": "Đang gửi…",
     "receivedTitle": "Đã nhận yêu cầu",
-    "receivedMessage": "Nhân viên Trixie sẽ kiểm tra và xác nhận đặt bàn của bạn. Yêu cầu này chưa phải là đặt bàn đã được xác nhận.",
+    "receivedMessage": "Chúng tôi sẽ kiểm tra và xác nhận yêu cầu của bạn.",
     "submitUnavailable": "Chưa thể gửi yêu cầu. Vui lòng thử lại.",
     "rateLimited": "Bạn đã gửi nhiều yêu cầu. Vui lòng thử lại sau hoặc gọi Trixie.",
     "requestChanged": "Nội dung yêu cầu đã thay đổi. Vui lòng chỉnh sửa và gửi lại.",
@@ -365,5 +365,20 @@
     "normal": "Thẻ thông thường",
     "pause": "Tạm dừng trình chiếu vé",
     "play": "Phát trình chiếu vé"
+  },
+  "Contact": {
+    "title": "Liên hệ",
+    "details": "Địa chỉ liên hệ",
+    "formTitle": "Gửi thông tin liên hệ",
+    "name": "Họ và tên",
+    "phone": "Số điện thoại",
+    "email": "Email",
+    "message": "Nội dung liên hệ",
+    "send": "Gửi",
+    "optional": "không bắt buộc",
+    "nameRequired": "Nhập họ và tên.",
+    "phoneInvalid": "Nhập số điện thoại hợp lệ gồm 7–15 chữ số.",
+    "emailInvalid": "Nhập địa chỉ email hợp lệ.",
+    "messageRequired": "Nhập nội dung liên hệ."
   }
 }
