@@ -39,6 +39,9 @@ begin
   select jsonb_object_agg(key,value) into new_snapshot from jsonb_each(coalesce(after_row,'{}'::jsonb))
    where key=any(array['id','reference','event_id','visit_date','visit_time','guests','status','source']);
  end if;
+ if tg_table_name='events' and tg_op='DELETE' then
+  old_snapshot:=jsonb_build_object('id',old.id,'title_vi',old.title_vi,'event_date',old.event_date);
+ end if;
  insert into public.audit_log(table_name,record_id,operation,actor_id,old_data,new_data,action,actor_type,changed_fields)
  values(tg_table_name,entity,tg_op,auth.uid(),old_snapshot,new_snapshot,
  tg_table_name||'.'||case when tg_op='UPDATE' and tg_table_name='reservations' and before_row->'status' is distinct from after_row->'status' then 'status_changed' else lower(tg_op) end,
@@ -695,35 +698,35 @@ GRANT USAGE ON SCHEMA public TO anon;
 GRANT USAGE ON SCHEMA public TO authenticated;
 GRANT USAGE ON SCHEMA public TO service_role;
 
-REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public,private FROM anon,authenticated;
+REVOKE ALL ON FUNCTION public.set_updated_at() FROM PUBLIC, anon, authenticated;
 
-REVOKE ALL ON FUNCTION private.audit_application_change() FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.audit_application_change() FROM PUBLIC, anon, authenticated;
 
-REVOKE ALL ON FUNCTION private.consume_reservation_limit(bucket text, maximum integer, duration interval) FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.consume_reservation_limit(bucket text, maximum integer, duration interval) FROM PUBLIC, anon, authenticated;
 
-REVOKE ALL ON FUNCTION private.has_staff_role(allowed_roles text[]) FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.has_staff_role(allowed_roles text[]) FROM PUBLIC, anon, authenticated;
 GRANT ALL ON FUNCTION private.has_staff_role(allowed_roles text[]) TO authenticated;
 
-REVOKE ALL ON FUNCTION private.normalize_reservation_phone(value text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.normalize_reservation_phone(value text) FROM PUBLIC, anon, authenticated;
 GRANT ALL ON FUNCTION private.normalize_reservation_phone(value text) TO authenticated;
 GRANT ALL ON FUNCTION private.normalize_reservation_phone(value text) TO service_role;
 
-REVOKE ALL ON FUNCTION private.validate_event_cover() FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.validate_event_cover() FROM PUBLIC, anon, authenticated;
 
-REVOKE ALL ON FUNCTION private.validate_reservation_lifecycle() FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.validate_reservation_lifecycle() FROM PUBLIC, anon, authenticated;
 
-REVOKE ALL ON FUNCTION private.validate_seating_assets() FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.validate_seating_assets() FROM PUBLIC, anon, authenticated;
 
-REVOKE ALL ON FUNCTION public.admin_staff_directory(p_search text, p_status text, p_page integer) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.admin_staff_directory(p_search text, p_status text, p_page integer) FROM PUBLIC, anon, authenticated;
 GRANT ALL ON FUNCTION public.admin_staff_directory(p_search text, p_status text, p_page integer) TO authenticated;
 
-REVOKE ALL ON FUNCTION public.finish_staff_security_action(p_target uuid, p_actor uuid, p_action text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.finish_staff_security_action(p_target uuid, p_actor uuid, p_action text) FROM PUBLIC, anon, authenticated;
 GRANT ALL ON FUNCTION public.finish_staff_security_action(p_target uuid, p_actor uuid, p_action text) TO service_role;
 
-REVOKE ALL ON FUNCTION public.staff_access_allowed() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.staff_access_allowed() FROM PUBLIC, anon, authenticated;
 GRANT ALL ON FUNCTION public.staff_access_allowed() TO authenticated;
 
-REVOKE ALL ON FUNCTION public.submit_reservation_request(p_key uuid, p_fingerprint text, p_ip_hash text, p_phone_hash text, p_shared_ip boolean, p_event_id uuid, p_name text, p_phone text, p_email text, p_visit_date date, p_visit_time time without time zone, p_guests integer, p_notes text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.submit_reservation_request(p_key uuid, p_fingerprint text, p_ip_hash text, p_phone_hash text, p_shared_ip boolean, p_event_id uuid, p_name text, p_phone text, p_email text, p_visit_date date, p_visit_time time without time zone, p_guests integer, p_notes text) FROM PUBLIC, anon, authenticated;
 GRANT ALL ON FUNCTION public.submit_reservation_request(p_key uuid, p_fingerprint text, p_ip_hash text, p_phone_hash text, p_shared_ip boolean, p_event_id uuid, p_name text, p_phone text, p_email text, p_visit_date date, p_visit_time time without time zone, p_guests integer, p_notes text) TO service_role;
 
 REVOKE ALL ON ALL TABLES IN SCHEMA public,private FROM anon,authenticated,service_role;
@@ -735,8 +738,7 @@ GRANT ALL ON TABLE public.articles TO service_role;
 GRANT ALL ON TABLE public.audit_log TO service_role;
 GRANT SELECT ON TABLE public.audit_log TO authenticated;
 
-GRANT ALL ON SEQUENCE public.audit_log_id_seq TO anon;
-GRANT ALL ON SEQUENCE public.audit_log_id_seq TO authenticated;
+REVOKE ALL ON SEQUENCE public.audit_log_id_seq FROM PUBLIC, anon, authenticated;
 GRANT ALL ON SEQUENCE public.audit_log_id_seq TO service_role;
 
 GRANT SELECT ON TABLE public.categories TO anon;
@@ -817,7 +819,7 @@ SET row_security = on;
 RESET search_path;
 
 -- Cache analysis by immutable cover bytes; public cards read the event key directly.
-create or replace function private.sync_event_ticket_palette() returns trigger
+create function private.sync_event_ticket_palette() returns trigger
 language plpgsql security definer set search_path='' as $$
 begin
  if TG_OP='INSERT' or new.cover_asset_id is distinct from old.cover_asset_id or new.cover_image_url is distinct from old.cover_image_url then
@@ -857,34 +859,19 @@ begin
  end if;
  return new;
 end $$;
-revoke all on function private.guard_media_pending_deletion() from public;
+revoke all on function private.guard_media_pending_deletion() from public, anon, authenticated;
 create trigger media_pending_deletion before insert or update on public.media_assets for each row execute function private.guard_media_pending_deletion();
 
-create function public.delete_event_permanently(p_event_id uuid,p_expected_updated_at timestamptz)
-returns text language plpgsql security definer set search_path='' as $$
-declare old_event public.events; asset public.media_assets;
+create function public.delete_event_permanently(p_event_id uuid,p_expected_updated_at timestamptz) returns text language plpgsql security definer set search_path='' as $$
+declare old_event public.events;
 begin
- if not private.has_staff_role(array['admin','editor']) then raise insufficient_privilege; end if;
- -- Serialize live references and media claims until the cleanup jobs are committed.
- lock table public.events,public.articles,public.seating_settings,public.video_settings,public.media_assets in share row exclusive mode;
+ if not private.has_staff_role(array['admin','editor'])then raise insufficient_privilege;end if;
+ perform pg_advisory_xact_lock(741329106);
  select * into old_event from public.events where id=p_event_id for update;
- if not found then raise exception 'Event not found' using errcode='P0002'; end if;
- if old_event.updated_at is distinct from p_expected_updated_at then raise exception 'Event changed' using errcode='40001'; end if;
- if exists(select 1 from public.reservations where event_id=p_event_id) then raise exception 'Event has reservations' using errcode='23503'; end if;
+ if not found then raise exception 'Event not found'using errcode='P0002';end if;
+ if old_event.updated_at is distinct from p_expected_updated_at then raise exception 'Event changed'using errcode='40001';end if;
+ if exists(select 1 from public.reservations where event_id=p_event_id)then raise exception 'Event has reservations'using errcode='23503';end if;
  delete from public.events where id=p_event_id;
- for asset in select m.* from public.media_assets m
- where m.id=old_event.cover_asset_id or strpos(to_jsonb(old_event)::text,m.object_path)>0
- loop
-  -- Article images can be reused through URLs without a foreign key.
-  if not exists(select 1 from public.events e where e.cover_asset_id=asset.id or strpos(to_jsonb(e)::text,asset.object_path)>0)
-   and not exists(select 1 from public.articles a where strpos(to_jsonb(a)::text,asset.object_path)>0)
-   and not exists(select 1 from public.seating_settings s where s.lower_asset_id=asset.id or s.upper_asset_id=asset.id or strpos(to_jsonb(s)::text,asset.object_path)>0)
-   and not exists(select 1 from public.video_settings v where strpos(to_jsonb(v)::text,asset.object_path)>0)
-  then
-   insert into public.media_deletion_jobs(provider,bucket_id,object_path)values(asset.provider,asset.bucket_id,asset.object_path)on conflict do nothing;
-   delete from public.media_assets where id=asset.id;
-  end if;
- end loop;
  return old_event.public_id;
 end $$;
 revoke all on function public.delete_event_permanently(uuid,timestamptz) from public,anon;
@@ -899,38 +886,6 @@ $$;
 revoke all on function public.claim_media_deletion_jobs(uuid) from public,anon,authenticated;
 grant execute on function public.claim_media_deletion_jobs(uuid) to service_role;
 
-CREATE OR REPLACE FUNCTION private.audit_application_change() RETURNS trigger
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path TO ''
-    AS $$
-declare before_row jsonb; after_row jsonb; old_snapshot jsonb; new_snapshot jsonb; fields text[]; entity text;
-begin
- before_row:=case when tg_op='INSERT' then null else to_jsonb(old) end;
- after_row:=case when tg_op='DELETE' then null else to_jsonb(new) end;
- entity:=coalesce(after_row->>'id',after_row->>'user_id',before_row->>'id',before_row->>'user_id');
- select coalesce(array_agg(key order by key),array[]::text[]) into fields
- from (select key from jsonb_object_keys(coalesce(before_row,'{}'::jsonb)||coalesce(after_row,'{}'::jsonb)) as keys(key)
- where key not in ('created_at','updated_at','updated_by') and before_row->key is distinct from after_row->key) changed;
- if tg_op='UPDATE' and cardinality(fields)=0 then return new; end if;
- old_snapshot:=before_row;new_snapshot:=after_row;
- if tg_table_name='reservations' then
-  -- Contact details stay in reservations; do not duplicate them in history snapshots.
-  select jsonb_object_agg(key,value) into old_snapshot from jsonb_each(coalesce(before_row,'{}'::jsonb))
-   where key=any(array['id','reference','event_id','visit_date','visit_time','guests','status','source']);
-  select jsonb_object_agg(key,value) into new_snapshot from jsonb_each(coalesce(after_row,'{}'::jsonb))
-   where key=any(array['id','reference','event_id','visit_date','visit_time','guests','status','source']);
- end if;
- if tg_table_name='events' and tg_op='DELETE' then
-  old_snapshot:=jsonb_build_object('id',old.id,'title_vi',old.title_vi,'event_date',old.event_date);
- end if;
- insert into public.audit_log(table_name,record_id,operation,actor_id,old_data,new_data,action,actor_type,changed_fields)
- values(tg_table_name,entity,tg_op,auth.uid(),old_snapshot,new_snapshot,
- tg_table_name||'.'||case when tg_op='UPDATE' and tg_table_name='reservations' and before_row->'status' is distinct from after_row->'status' then 'status_changed' else lower(tg_op) end,
- case when auth.uid() is not null then 'staff' when tg_op='INSERT' and tg_table_name='reservations' and after_row->>'source'='website' then 'guest' else 'system' end,fields);
- if tg_op='DELETE' then return old; end if;return new;
-end $$;
-
-
 -- Scoped upload ownership and transactional content writes.
 create table public.media_upload_claims(session_id uuid not null,asset_id uuid not null references public.media_assets(id) on delete restrict,created_by uuid not null default auth.uid() references auth.users(id),created_at timestamptz not null default now(),primary key(session_id,asset_id,created_by));
 alter table public.media_upload_claims enable row level security;
@@ -938,7 +893,7 @@ revoke all on public.media_upload_claims from public,anon,authenticated;
 grant all on public.media_upload_claims to service_role;
 
 create function private.serialize_content_media() returns trigger language plpgsql set search_path='' as $$begin perform pg_advisory_xact_lock(741329106);return null;end $$;
-revoke all on function private.serialize_content_media() from public;
+revoke all on function private.serialize_content_media() from public, anon, authenticated;
 create trigger serialize_events before insert or update or delete on public.events for each statement execute function private.serialize_content_media();
 create trigger serialize_articles before insert or update or delete on public.articles for each statement execute function private.serialize_content_media();
 create trigger serialize_seating before insert or update or delete on public.seating_settings for each statement execute function private.serialize_content_media();
@@ -964,10 +919,10 @@ begin
  end if;
  end loop;
 end $$;
-revoke all on function private.media_candidates(jsonb),private.queue_unused_media(uuid[]) from public;
+revoke all on function private.media_candidates(jsonb),private.queue_unused_media(uuid[]) from public, anon, authenticated;
 create function private.cleanup_replaced_media() returns trigger language plpgsql security definer set search_path='' as $$
 begin perform private.queue_unused_media(private.media_candidates(to_jsonb(old)));return null;end $$;
-revoke all on function private.cleanup_replaced_media() from public;
+revoke all on function private.cleanup_replaced_media() from public, anon, authenticated;
 create trigger events_cleanup after update or delete on public.events for each row execute function private.cleanup_replaced_media();
 create trigger articles_cleanup after update or delete on public.articles for each row execute function private.cleanup_replaced_media();
 create trigger seating_cleanup after update on public.seating_settings for each row execute function private.cleanup_replaced_media();
@@ -1033,19 +988,6 @@ begin
 end $$;
 revoke all on function public.claim_media_upload(uuid,uuid),public.release_media_session(uuid),public.delete_content_draft(text,uuid,timestamptz,uuid),public.commit_content(text,uuid,jsonb,timestamptz,text,uuid) from public,anon;
 grant execute on function public.claim_media_upload(uuid,uuid),public.release_media_session(uuid),public.delete_content_draft(text,uuid,timestamptz,uuid),public.commit_content(text,uuid,jsonb,timestamptz,text,uuid) to authenticated;
-create or replace function public.delete_event_permanently(p_event_id uuid,p_expected_updated_at timestamptz) returns text language plpgsql security definer set search_path='' as $$
-declare old_event public.events;
-begin
- if not private.has_staff_role(array['admin','editor'])then raise insufficient_privilege;end if;
- perform pg_advisory_xact_lock(741329106);
- select * into old_event from public.events where id=p_event_id for update;
- if not found then raise exception 'Event not found'using errcode='P0002';end if;
- if old_event.updated_at is distinct from p_expected_updated_at then raise exception 'Event changed'using errcode='40001';end if;
- if exists(select 1 from public.reservations where event_id=p_event_id)then raise exception 'Event has reservations'using errcode='23503';end if;
- delete from public.events where id=p_event_id;
- return old_event.public_id;
-end $$;
-
 -- Unsaved uploads abandoned by a crash become eligible after seven days.
 -- Saved content and drafts are still checked by queue_unused_media before deletion.
 create function public.expire_abandoned_media_claims() returns integer language plpgsql security definer set search_path='' as $$

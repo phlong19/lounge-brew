@@ -32,6 +32,9 @@ export const photoSliderStyles = {
 } as const;
 
 export const footerStyles = {
+  fanpageTitle: "text-lg md:text-xl",
+  fanpageLink: "inline-flex items-center gap-2 underline-offset-4 hover:underline focus-visible:underline",
+  fanpageEmbed: "w-full max-w-[340px]",
   frame: "bg-[#F1EEE7] text-[#15201C] pt-12 pb-4 md:pt-12 md:pb-4",
   contactLink: "inline-flex min-h-11 w-fit items-center gap-3 text-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4",
   navLink: "inline-flex min-h-11 items-center underline-offset-4 hover:underline",

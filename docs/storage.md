@@ -82,4 +82,4 @@ Deleting an event from an open editor also releases that editor session in the s
 
 ## Daily cleanup
 
-Set `CRON_SECRET` in the production Vercel environment. `vercel.json` schedules `/api/cron/media-cleanup` once a day at midnight Hanoi time (17:00 UTC). The worker expires abandoned claims and processes up to 20 queued deletions per invocation. Failed jobs remain queued. Admin-triggered cleanup can also process the queue.
+Set `CRON_SECRET` as a secret on the Cloudflare Worker. The Cron Trigger in `wrangler.jsonc` runs once a day at midnight Hanoi time (17:00 UTC). The scheduled handler calls the existing authenticated cleanup route internally. The worker expires abandoned claims and processes up to 20 queued deletions per invocation. Failed jobs remain queued. Admin-triggered cleanup can also process the queue.

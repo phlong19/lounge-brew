@@ -33,3 +33,10 @@ Position the upgrade around easier booking inquiries and staff-controlled event 
 ## Reservation workflow — 1 November 2026
 
 The guest form now submits real pending requests after review. `/admin/reservations` supports callbacks, confirmation/closure/reopening, manual phone/Facebook/Zalo entries, filters, pending count and in-app notifications. Each successful change is recorded in the shared redacted audit log. Guest receipts never claim seat availability or confirmed bookings. References remain optional staff-facing search codes; phone search is also supported. Notifications need an open dashboard. Video settings are persisted and rendered publicly with locale fallback and visibility controls.
+
+## Latest demo review
+
+- Events and Journal use the cream listing background. The event grid has real posters and a working load-more control. At the reviewed width, the tall posters push the schedule details below the first screen. A shorter intro and an at-a-glance date and time treatment would make show selection faster.
+- Journal photos fill much of the first screen before readers see article titles. Use shorter image panels and make the title, date, and excerpt visible sooner. The menu flipbook already gives visitors an interactive reason to explore the page.
+- A hosted booking walkthrough should use a demo guest and confirm that the pending request appears in the staff inbox. The last local submission stopped before the database because the server's Supabase secret key was missing.
+- Cloudflare Workers is configured to run nightly media cleanup. Verify the Worker secret and scheduled run in the deployed environment. Admin operations can also initiate cleanup.

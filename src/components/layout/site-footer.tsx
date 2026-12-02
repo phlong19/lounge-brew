@@ -30,11 +30,44 @@ export async function SiteFooter({ compact = false, reveal = false }: { compact?
           <Surface className="overflow-hidden rounded-md"><Embed title={t("mapTitle")} src={venue.mapEmbedUrl} width={600} height={340} loading="lazy" allowFullScreen referrerPolicy="no-referrer-when-downgrade" className="h-[300px] w-full lg:h-[340px]" /></Surface>
         </Stack></Reveal>
         <Reveal enabled={reveal} delay={2} className="md:col-span-2 lg:col-span-1"><Stack gap="lg" className="md:grid md:grid-cols-2 lg:flex">
-          {[{ key: "cafe", title: home("cafePage"), href: venue.facebookUrl }, { key: "lounge", title: home("loungePage"), href: venue.loungeFacebookUrl }].map(page => <Stack key={page.key} gap="sm" data-source-fanpage={page.key}>
-            <Typography as="h2" variant="subheading" className="flex items-center gap-2 text-lg md:text-xl"><Icon name="facebook" className={socialIconStyles.facebook} />Fanpage {page.title}</Typography>
-            <Embed title={`Fanpage ${page.title}`} src={`https://www.facebook.com/plugins/page.php?${new URLSearchParams({ href: page.href, tabs: "", width: "340", height: "150", small_header: "false", adapt_container_width: "true", hide_cover: "true", show_facepile: "false" })}`} width={340} height={150} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" className="h-[150px] w-full max-w-[340px]" />
+          {[
+            { key: "cafe", title: home("cafePage"), href: venue.facebookUrl },
+            { key: "lounge", title: home("loungePage"), href: venue.loungeFacebookUrl },
+          ].map((page) => {
+            const title = `Fanpage ${page.title}`;
+            const embedHeight = 150;
+            const params = new URLSearchParams({
+              href: page.href,
+              tabs: "",
+              width: "340",
+              height: String(embedHeight),
+              small_header: "true",
+              adapt_container_width: "true",
+              hide_cover: "true",
+              show_facepile: "false",
+            });
 
-          </Stack>)}
+            return (
+              <Stack key={page.key} gap="sm" data-source-fanpage={page.key}>
+                <Typography as="h2" variant="subheading" className={footerStyles.fanpageTitle}>
+                  <AppLink href={page.href} target="_blank" className={footerStyles.fanpageLink}>
+                    <Icon name="facebook" className={socialIconStyles.facebook} />
+                    {title}
+                  </AppLink>
+                </Typography>
+                <Embed
+                  title={title}
+                  src={`https://www.facebook.com/plugins/page.php?${params}`}
+                  width={340}
+                  height={embedHeight}
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allow="encrypted-media; picture-in-picture"
+                  className={footerStyles.fanpageEmbed}
+                />
+              </Stack>
+            );
+          })}
         </Stack></Reveal>
       </Grid> : null}
       <Reveal enabled={reveal} delay={3}><Inline className={cn("justify-between gap-y-2", !compact && "mt-8")} gap="lg">
