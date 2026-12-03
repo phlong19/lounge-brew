@@ -44,15 +44,15 @@ export function FlipbookMenu({ pages }: { pages: MenuPage[] }) {
   // Start fetching before the flip engine mounts. This also warms pages the
   // reduced-motion viewer does not mount until the reader navigates to them.
   useEffect(() => {
-    if (viewer.phone) return;
+    if (!viewer.spread) return;
     for (const item of visiblePages) {
       const image = new window.Image();
       image.fetchPriority = "low";
       image.src = item.image;
     }
-  }, [viewer.phone, visiblePages]);
+  }, [viewer.spread, visiblePages]);
   if (!pages.length) return <Status>{t("imageError")}</Status>;
-  if (viewer.phone) return <PhoneMenu pages={visiblePages} page={viewer.page} onSelect={viewer.goTo} />;
+  if (!viewer.spread) return <PhoneMenu pages={visiblePages} page={viewer.page} onSelect={viewer.goTo} />;
   return (
     <Surface className={s.panel} data-menu-viewer>
       <Surface className="px-4 pt-4 lg:hidden">

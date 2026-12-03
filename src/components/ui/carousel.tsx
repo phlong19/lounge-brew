@@ -137,7 +137,7 @@ export function Carousel({ label, orientation = "horizontal", visibleSlides = 2,
     {sideControls ? nextButton : null}
     </div>
     {indicators && state.ready && state.pages > 1 ? <div className="mt-5 flex flex-wrap items-center justify-center gap-0 sm:gap-1" role="group" aria-label={label}>
-      {Array.from({ length: state.pages }, (_, index) => <Button key={index} variant="ghost" size="iconSm" className="size-7 rounded-full hover:bg-[#2E7017]/10 sm:size-8" aria-label={t("page", { current: index + 1, total: state.pages })} aria-controls={id} aria-current={state.selected === index ? "page" : undefined} onClick={() => { onNavigate?.(); api?.scrollTo(index); }}><span aria-hidden="true" className={cn("h-2 rounded-full transition-all motion-reduce:transition-none", state.selected === index ? cn("w-5", indicatorTone === "inverse" ? "bg-[#FFFAE7]" : "bg-[#2E7017]") : cn("w-2", indicatorTone === "inverse" ? "bg-[#FFFAE7]/40" : "bg-[#2E7017]/25"))} /></Button>)}
+      {Array.from({ length: state.pages }, (_, index) => <Button key={index} variant="ghost" size="iconSm" className="size-7 rounded-full hover:bg-[#2E7017]/10 sm:size-8" aria-label={t("page", { current: index + 1, total: state.pages })} aria-controls={id} aria-current={state.selected === index ? "page" : undefined} onClick={() => { onNavigate?.(); api?.scrollTo(index); }}><span aria-hidden="true" className={cn("h-2 rounded-full transition-all motion-reduce:transition-none", state.selected === index ? cn("w-5", indicatorTone === "inverse" ? "bg-[#FFFCF2]" : "bg-[#2E7017]") : cn("w-2", indicatorTone === "inverse" ? "bg-[#FFFCF2]/40" : "bg-[#2E7017]/25"))} /></Button>)}
     </div> : null}
   </div>;
 }

@@ -26,7 +26,7 @@ export default async function FoodDetailPage({ params }: Props) {
   const food = source.products.find(item => item.id === id);
   if (!food) notFound();
   const lang = locale as AppLocale;
-  return <><SiteHeader active="menu" /><Main id="main-content"><Section><Container>
+  return <><SiteHeader active="menu" /><Main id="main-content" className="min-h-0"><Section className="py-8 md:py-14"><Container>
     <Stack gap="lg">
       <AppLink href="/#food" className={foodStyles.backLink}><Icon name="arrowLeft" />{t("backToFood")}</AppLink>
       <Grid className={foodStyles.detailGrid}>
@@ -34,5 +34,5 @@ export default async function FoodDetailPage({ params }: Props) {
         <Stack gap="lg" className="items-start"><Typography as="h1" variant="title">{food.title[lang]}</Typography><Typography variant="lead">{food.description[lang]}</Typography><Button asChild><AppLink href="/menu-trixie">{t("exploreMenu")}<Icon name="arrowUpRight" /></AppLink></Button></Stack>
       </Grid>
     </Stack>
-  </Container></Section></Main><SiteFooter compact /></>;
+  </Container></Section></Main><SiteFooter /></>;
 }

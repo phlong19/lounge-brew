@@ -36,6 +36,7 @@
     "backHome": "Back home"
   },
   "Site": {
+    "demoNotice": "This is a demo website for Trixie.",
     "skip": "Skip to main content",
     "tagline": "Café & Lounge · Hanoi",
     "heroTitle": "Coffee.\nAnd live music.",
@@ -124,7 +125,9 @@
   "Shows": {
     "loadMore": "Load more events",
     "title": "Live at Trixie",
-    "description": "Familiar voices. Evenings made for music.",
+    "description": "Find upcoming minishows and revisit past performances at Trixie.",
+    "scheduleUnavailable": "Unable to load the show schedule. Please reload the page.",
+    "pastShow": "Past show",
     "details": "Explore the show",
     "empty": "New performances will be announced soon. Call Trixie for the latest programme.",
     "date": "Performance date",

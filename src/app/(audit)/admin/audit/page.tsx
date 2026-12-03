@@ -1,4 +1,12 @@
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
+import AdminLayout from "@/app/admin/layout";
+import { DemoNotice } from "@/components/layout/demo-notice";
+import { Container, Main } from "@/components/ui/layout";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import messages from "../../../../../messages/vi.json";
+
+export { metadata } from "@/app/admin/layout";
 import { AlertMessage } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -41,27 +49,38 @@ export default async function AuditPage({ searchParams }: {
   searchParams: Promise<{ page?: string | string[] }>;
 }) {
   const staff = await requireStaff().catch(() => null);
-  if (staff?.role !== "admin") notFound();
+  if (!staff) {
+    const session = await createSupabaseServerClient();
+    const result = await session?.auth.getUser();
+    if (result?.error || !result?.data.user) redirect("/admin");
+  }
+
+  const isAdmin = staff?.role === "admin";
+  const supabase = isAdmin ? staff.supabase : createSupabaseAdminClient();
 
   const { page: requested } = await searchParams;
   const page = typeof requested === "string" && /^[1-9]\d{0,4}$/.test(requested) ? Number(requested) : 1;
   const start = (page - 1) * pageSize;
-  const { data, error } = await staff.supabase.from("audit_log")
+  const result = supabase ? await supabase.from("audit_log")
     .select("id,table_name,operation,action,actor_id,actor_type,created_at")
     .order("id", { ascending: false })
-    .range(start, start + pageSize);
+    .range(start, start + pageSize) : null;
+  const data = result?.data;
+  const error = !result || result.error;
 
   const rows = data?.slice(0, pageSize) ?? [];
   const hasNext = (data?.length ?? 0) > pageSize && page < 99999;
-  const actorIds = [...new Set(rows.flatMap(row => row.actor_id ? [row.actor_id] : []))];
+  const actorIds = isAdmin
+    ? [...new Set(rows.flatMap(row => row.actor_id ? [row.actor_id] : []))]
+    : [];
   const names = new Map<string, string>();
-  if (actorIds.length) {
+  if (staff && actorIds.length) {
     const { data: actors } = await staff.supabase.from("staff_members")
       .select("user_id,display_name").in("user_id", actorIds);
     for (const actor of actors ?? []) names.set(actor.user_id, actor.display_name);
   }
 
-  return (
+  const content = (
     <Stack gap="lg">
       <Typography as="h1" variant="heading" className="text-2xl md:text-2xl">Nhật ký hoạt động</Typography>
       {error ? (
@@ -87,9 +106,9 @@ export default async function AuditPage({ searchParams }: {
                     <TableCell className="whitespace-nowrap">
                       <Typography as="time" dateTime={row.created_at} variant="small">{formatEventDate(row.created_at, "vi")}</Typography>
                     </TableCell>
-                    <TableCell>{row.actor_id ? names.get(row.actor_id) || "Nhân viên" : row.actor_type === "guest" ? "Khách" : "Hệ thống"}</TableCell>
+                    <TableCell>{row.actor_type === "staff" ? (isAdmin && row.actor_id && names.get(row.actor_id)) || "Nhân viên" : row.actor_type === "guest" ? "Khách" : "Hệ thống"}</TableCell>
                     <TableCell>{entities[row.table_name] ?? row.table_name}</TableCell>
-                    <TableCell>{actions[row.action] ?? operations[row.operation] ?? row.action}</TableCell>
+                    <TableCell>{(isAdmin ? actions[row.action] : undefined) ?? operations[row.operation] ?? "Thay đổi"}</TableCell>
                   </TableRow>
                 )) : <TableEmpty columns={4}>Không có mục nhật ký trên trang này.</TableEmpty>}
               </TableBody>
@@ -105,5 +124,15 @@ export default async function AuditPage({ searchParams }: {
         </>
       )}
     </Stack>
+  );
+  if (staff) return <AdminLayout>{content}</AdminLayout>;
+
+  return (
+    <>
+      <DemoNotice label={messages.Site.demoNotice} />
+      <Main lang="vi">
+        <Container className={adminStyles.canvas}>{content}</Container>
+      </Main>
+    </>
   );
 }

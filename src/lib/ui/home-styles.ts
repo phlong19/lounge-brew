@@ -5,7 +5,7 @@ export const heroStyles = {
   content: "flex min-h-[660px] flex-col justify-center pt-12 pb-44 sm:min-h-[700px] sm:pb-36 lg:min-h-[min(800px,calc(100svh-132px))] lg:py-28",
   controls: "absolute inset-x-0 bottom-7 sm:bottom-9",
   segment: "min-w-0 flex-1 flex-col items-start gap-3 rounded-none border-0 px-0 py-3 text-[#FFFAE7] hover:bg-transparent hover:opacity-100",
-  progress: "absolute inset-0 origin-left bg-[#FFFAE7] transition-transform duration-350 ease-linear motion-reduce:transition-none",
+  progress: "absolute inset-0 origin-left bg-[#FFFCF2] transition-transform duration-350 ease-linear motion-reduce:transition-none",
   textLink: "inline-flex min-h-12 items-center gap-3 px-3 font-medium underline-offset-8 hover:underline",
 } as const;
 
@@ -46,8 +46,18 @@ export const eventCardStyles = {
   light: "hover:border-[#2E7017] hover:bg-[#2E7017]/5 focus-visible:border-[#2E7017] focus-visible:bg-[#2E7017]/5",
   title: "underline-offset-4 group-hover:underline group-focus-visible:underline",
   image: "transition-[filter] duration-200 group-hover:brightness-75 group-focus-visible:brightness-75 motion-reduce:transition-none",
-  details: "w-fit rounded-sm px-2 py-1 -ml-2 transition-colors group-hover:bg-[#FFFAE7] group-hover:text-[#15201C] group-focus-visible:bg-[#FFFAE7] group-focus-visible:text-[#15201C] motion-reduce:transition-none",
+  details: "w-fit rounded-sm px-2 py-1 -ml-2 transition-colors group-hover:bg-[#FFFCF2] group-hover:text-[#15201C] group-focus-visible:bg-[#FFFCF2] group-focus-visible:text-[#15201C] motion-reduce:transition-none",
   arrow: "transition-transform duration-200 group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transform-none motion-reduce:transition-none",
+} as const;
+
+export const showListingStyles = {
+  card: "flex h-full flex-col overflow-hidden rounded-xl border border-[#D9DFD4] bg-white transition-colors hover:border-[#2E7017] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2E7017] motion-reduce:transition-none",
+  poster: "relative aspect-[5/6] overflow-hidden border-b border-[#D9DFD4]",
+  footer: "grow justify-between p-4 lg:p-5",
+  date: "min-h-7 flex-wrap text-[#255D14]",
+  titleRow: "flex-nowrap justify-between",
+  past: "rounded-full bg-[#EFECE4] px-2 py-1 text-[#554C3B] sm:text-[13px]",
+  arrow: "grid size-9 shrink-0 place-items-center rounded-full border border-[#CCD9C7] text-[#255D14] transition-colors group-hover:bg-[#2E7017] group-hover:text-white group-focus-within:bg-[#2E7017] group-focus-within:text-white motion-reduce:transition-none",
 } as const;
 
 export const socialIconStyles = {
@@ -81,9 +91,9 @@ export const dayStyles = {
 export const foodStyles = {
   section: "bg-white text-[#15201C]",
   item: "group min-w-0",
-  trigger: "block h-auto w-full overflow-hidden rounded-none border-0 bg-transparent p-0 hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#2E7017]",
+  trigger: "block h-auto w-full overflow-hidden rounded-none border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#2E7017]",
   photo: "relative aspect-[3/2] w-full overflow-hidden bg-[#F1EEE7]",
-  title: "line-clamp-2 min-h-6 font-semibold",
+  title: "line-clamp-2 min-h-6 font-semibold transition-colors group-hover:text-[#2E7017] group-focus-within:text-[#2E7017] group-has-[[data-preview-open=true]]:text-[#2E7017] motion-reduce:transition-none",
   preview: "border-[#A6BCAF] bg-[#E5EEE8] text-[#152F28] shadow-xl",
   previewEye: "size-8 text-white",
   previewText: "gap-1",
@@ -118,8 +128,12 @@ export const archiveStyles = {
 } as const;
 
 export const contactStyles = {
-  section: "bg-[#FFFAE7] py-10 md:py-14",
+  section: "bg-[#FFFCF2] py-10 md:py-14",
   grid: "items-start gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]",
   map: "h-[320px] w-full rounded-md md:h-[400px]",
   form: "rounded-lg border border-[#15201C]/15 bg-white p-5 md:p-8",
+} as const;
+
+export const demoNoticeStyles = {
+  bar: "bg-[#152F28] py-2 text-center text-white",
 } as const;

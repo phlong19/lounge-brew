@@ -12,7 +12,7 @@
     "test": "node scripts/run-tests.mjs",
     "verify": "npm run lint && npm run typecheck && npm run check:ui && npm test && npm run build",
     "verify:db-baseline": "node scripts/verify-migration-baseline.mjs",
-    "build:worker": "CLOUDFLARE_WORKER_BUILD=1 opennextjs-cloudflare build",
+    "build:worker": "opennextjs-cloudflare build",
     "preview:worker": "wrangler dev",
     "deploy:worker": "wrangler deploy"
   },

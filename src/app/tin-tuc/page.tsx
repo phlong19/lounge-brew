@@ -43,7 +43,7 @@ export default async function JournalPage({ searchParams }: {
   const articles = localizeArticles(locale as AppLocale, data.articles);
   const view = params.view === "list" ? "list" : "grid";
   const list = view === "list";
-  const { items, page, totalPages } = paginate(articles, params.page, 8);
+  const { items, page, totalPages } = paginate(articles, params.page, 12);
   return (
     <>
       <SiteHeader active="journal" />
@@ -82,7 +82,7 @@ export default async function JournalPage({ searchParams }: {
                       <Article key={article.id}>
                         <AppLink
                           href={`/tin-tuc/${article.slug}`}
-                          className={cn("group flex h-full flex-col overflow-hidden rounded-lg border border-[#15201C]/15 bg-white transition-[background-color,border-color,box-shadow] hover:border-[#2E7017] hover:bg-[#FFFAE7] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#2E7017] focus-visible:ring-offset-2 motion-reduce:transition-none", list && "flex-row")}
+                          className={cn("group flex h-full flex-col overflow-hidden rounded-lg border border-[#15201C]/15 bg-white transition-[background-color,border-color,box-shadow] hover:border-[#2E7017] hover:bg-[#FFFCF2] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#2E7017] focus-visible:ring-offset-2 motion-reduce:transition-none", list && "flex-row")}
                         >
                           {article.thumbnailUrl ? (
                             <Surface className={cn("relative aspect-[16/10] overflow-hidden bg-[#F1EEE7]", list && "w-28 shrink-0 self-stretch sm:w-52 lg:w-64")}>

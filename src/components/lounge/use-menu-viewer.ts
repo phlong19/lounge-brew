@@ -17,13 +17,6 @@ import {
 } from "@/lib/menu/menu-state";
 import { menuKeyDirection, menuStep } from "./use-menu-navigation";
 
-const phoneQuery = "(max-width: 639px)";
-function subscribePhone(callback: () => void) {
-  const query = window.matchMedia(phoneQuery);
-  query.addEventListener("change", callback);
-  return () => query.removeEventListener("change", callback);
-}
-const phoneSnapshot = () => window.matchMedia(phoneQuery).matches;
 const desktopQuery = "(min-width: 1024px)";
 const reducedQuery = "(prefers-reduced-motion: reduce)";
 function subscribeDesktop(callback: () => void) {
@@ -43,7 +36,6 @@ const serverMotion = () => true;
 
 export function useMenuViewer(total: number) {
   const [storedPage, setPage] = useState(0);
-  const phone = useSyncExternalStore(subscribePhone, phoneSnapshot, serverDesktop);
   const spread = useSyncExternalStore(
     subscribeDesktop,
     desktopSnapshot,
@@ -109,5 +101,5 @@ export function useMenuViewer(total: number) {
     }
   }
   const visible = visibleMenuPages(page, total, spread);
-  return { page, phone, spread, reducedMotion, visible, goTo, step, onKeyDown };
+  return { page, spread, reducedMotion, visible, goTo, step, onKeyDown };
 }

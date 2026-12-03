@@ -1,5 +1,6 @@
 export const eventStyles = {
- detailHeading: "break-words text-4xl leading-[1.25] font-normal tracking-normal md:text-5xl lg:text-6xl",
+ todayBadge: "pointer-events-none absolute -top-1.5 left-[calc(50%-0.15rem)] z-10 rotate-12 whitespace-nowrap rounded-sm border border-[#2E7017]/35 bg-[#EDF4E8] px-1 py-0.5 text-[9px] leading-none font-semibold text-[#225B0B] shadow-sm",
+ detailHeading: "break-words text-4xl leading-[1.25] font-normal tracking-[0.035em] md:text-5xl lg:text-6xl",
  relatedBanner: "rounded-md bg-linear-to-r from-[#123E05] via-[#225B0B] to-[#2E8017] px-2 py-1.5 text-white",
  relatedHeading: "pl-1 text-left text-lg font-semibold tracking-normal text-white md:text-lg",
  sidebar: "rounded-xl border border-[#2E7017]/15 bg-white/40 p-4 lg:sticky lg:top-28",

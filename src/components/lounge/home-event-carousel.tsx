@@ -29,6 +29,7 @@ export function HomeEventCarousel({ events, locale, loading, error, retry }: {
   const [view, setView] = useState<(typeof eventViews)[number]>("showcase");
   const [paused, setPaused] = useState(false);
   const normal = view === "normal";
+  const firstPoster = events.findIndex(event => Boolean(event.coverImageUrl));
   const playbackLabel = labels(paused ? "play" : "pause");
   const id = useId();
   const heading = <Reveal><Stack gap="sm"><Inline gap="md" className="flex-wrap items-center">
@@ -40,7 +41,7 @@ export function HomeEventCarousel({ events, locale, loading, error, retry }: {
           type="button"
           size="icon"
           variant="ghost"
-          className="size-11 border border-white/20 hover:bg-white/15 hover:text-inherit aria-pressed:border-[#FFFAE7] aria-pressed:bg-[#FFFAE7] aria-pressed:text-[#0C1512]"
+          className="size-11 border border-white/20 hover:bg-white/15 hover:text-inherit aria-pressed:border-[#FFFAE7] aria-pressed:bg-[#FFFCF2] aria-pressed:text-[#0C1512]"
           aria-label={labels(option)}
           aria-pressed={view === option}
           aria-controls={`${id}-items`}
@@ -76,14 +77,14 @@ export function HomeEventCarousel({ events, locale, loading, error, retry }: {
             {loading ? <PublicQueryState error={error} english={locale === "en"} retry={retry} /> : <Typography variant="lead">{shows("empty")}</Typography>}
           </Container>
         ) : view === "showcase" ? (
-          <TicketShowcase events={events} locale={locale} title={t("showsTitle")} loop autoplay={!paused} />
+          <TicketShowcase events={events} locale={locale} title={t("showsTitle")} loop autoplay={!paused} prioritizeInitialPoster />
         ) : (
           <Container>
             <Carousel label={t("showsTitle")} heading={null} headerClassName="mb-4 md:mb-4" columns={4} autoplay showCounter={false} indicators indicatorTone="inverse">
               {events.map((event, index) => (
                 <CarouselItem key={event.id} data-source-id={event.id}>
                   <Reveal delay={(index % 4) as 0 | 1 | 2 | 3}>
-                    {normal ? <EventPosterCard event={event} locale={locale} /> : <EventTicket event={event} locale={locale} />}
+                    {normal ? <EventPosterCard event={event} locale={locale} prioritizePoster={index === firstPoster} /> : <EventTicket event={event} locale={locale} prioritizePoster={index === firstPoster} />}
                   </Reveal>
                 </CarouselItem>
               ))}

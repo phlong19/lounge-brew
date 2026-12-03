@@ -53,8 +53,8 @@ function imageUrls(html) {
   return all(parseDocument(html), node => node.name === "img").map(node => node.attribs.src);
 }
 
-const listingUrls = [source, new URL("/tin-tuc/page/2", source)];
-const articleTarget = 16;
+const listingUrls = [source, ...[2, 3, 4].map(page => new URL(`/tin-tuc/page/${page}`, source))];
+const articleTarget = 24;
 const articles = [];
 const seen = new Set();
 let preserved = 0;

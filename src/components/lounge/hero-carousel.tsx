@@ -81,7 +81,7 @@ export function HeroCarousel() {
     >
       {slides.map((slide, index) => (
         <Surface key={slide.key} aria-hidden="true" className={cn(heroStyles.image, index === active ? "opacity-100" : "opacity-0")}>
-          <Media src={slide.image} alt="" fill priority={index === 0} sizes="100vw" className={slide.crop} />
+          <Media src={slide.image} alt="" fill loading={index === 0 ? "eager" : undefined} fetchPriority={index === 0 ? "high" : undefined} sizes="100vw" className={slide.crop} />
         </Surface>
       ))}
       <Surface aria-hidden="true" className={heroStyles.scrim} />

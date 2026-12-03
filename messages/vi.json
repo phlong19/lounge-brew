@@ -36,6 +36,7 @@
     "backHome": "Về trang chủ"
   },
   "Site": {
+    "demoNotice": "Đây là website demo, chưa phải website chính thức của Trixie.",
     "skip": "Đến nội dung chính",
     "tagline": "Café & Lounge · Hà Nội",
     "heroTitle": "Cà phê.\nVà âm nhạc.",
@@ -124,7 +125,9 @@
   "Shows": {
     "loadMore": "Xem thêm sự kiện",
     "title": "Lịch diễn Trixie",
-    "description": "Những giọng ca thân quen. Những buổi tối chỉ dành cho âm nhạc.",
+    "description": "Xem lịch minishow sắp tới và những đêm nhạc đã diễn ra tại Trixie.",
+    "scheduleUnavailable": "Không tải được lịch diễn. Vui lòng tải lại trang.",
+    "pastShow": "Đã diễn ra",
     "details": "Xem đêm nhạc",
     "empty": "Lịch diễn mới sẽ sớm được cập nhật. Gọi Trixie để biết chương trình gần nhất.",
     "date": "Ngày diễn",
@@ -280,7 +283,7 @@
     "closeArchivePhoto": "Đóng ảnh",
     "foodDetails": "Xem chi tiết {name}",
     "closeFoodDetails": "Đóng chi tiết món",
-    "backToFood": "Trở lại các món ăn"
+    "backToFood": "Trở lại danh sách món ăn"
   },
   "AdminDesign": {
     "workspace": "Quản lý website",

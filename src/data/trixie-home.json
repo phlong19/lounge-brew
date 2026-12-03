@@ -432,6 +432,26 @@
         "source": "https://trixie.com.vn/media/images/product/26087519/52298501b1ff73a12aee.jpg",
         "available": true
       }
+    },
+    {
+      "id": "64821073",
+      "order": 22,
+      "title": {
+        "vi": "Tôm giòn sốt trứng muối ăn kèm bánh mỳ",
+        "en": "Crispy shrimp with salted egg sauce and bread"
+      },
+      "description": {
+        "vi": "Tôm chiên giòn phủ sốt trứng muối béo mặn, dùng kèm bánh mỳ.",
+        "en": "Crispy fried shrimp coated in a savoury salted egg sauce, served with bread."
+      },
+      "sourceUrl": "https://trixie.com.vn/tom-gion-sot-trung-muoi-an-kem-banh-my-P64821073.html",
+      "image": {
+        "src": "/trixie/crispy-shrimp-64821073.jpg",
+        "width": 600,
+        "height": 400,
+        "source": "https://trixie.com.vn/media/images/product/64821073/Resize%20%C4%91%E1%BB%93%20%C4%83n%20trixie_0017_T%C3%B4m%20Gi%C3%B2n%20B%E1%BB%8F%20L%C3%B2%20Phomai%20Tr%E1%BB%A9ng%20Cua%20%C4%82n%20K%C3%A8m%20B%C3%A1nh%20M%C3%AC11.jpg",
+        "available": true
+      }
     }
   ],
   "introduction": [

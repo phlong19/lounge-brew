@@ -8,7 +8,7 @@ export const pageStateStyles={
  spinner:"size-7 shrink-0 text-white motion-safe:animate-spin sm:size-8",
  loadingLabel:"flex items-center justify-center gap-3.5",
  shimmer:"text-xl font-medium text-center sm:text-2xl",
- missing:"bg-[#FFFAE7] text-[#15201C]",
+ missing:"bg-[#FFFCF2] text-[#15201C]",
  split:"flex min-h-[calc(100svh-132px)] items-center justify-center",
  copy:"flex w-full max-w-2xl flex-col items-center justify-center gap-6 px-6 py-16 text-center md:py-20",
  code:"text-[clamp(6rem,15vw,12rem)] font-semibold leading-none tracking-[-0.08em] text-[#006B58]",

@@ -16,13 +16,15 @@ import { archiveStyles } from "@/lib/ui/home-styles";
 import type { AppLocale } from "@/i18n/config";
 
 type ArchiveItem = typeof source.archive[number];
+type ArchivePhoto = ArchiveItem & { image: ArchiveItem["image"] & { src: string } };
+const archivePhotos = source.archive.filter((item): item is ArchivePhoto => Boolean(item.image.src));
 export function HomeArchive({ locale }: { locale: AppLocale }) {
   const t = useTranslations("PreservedHome");
   const [selected, setSelected] = useState<ArchiveItem | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   return <Section id="album-anh" data-home-section="archive" aria-labelledby="archive-heading" className="bg-white">
     <Container><Carousel label={t("archiveTitle")} columns={4} controls={false} autoScroll paused={selected !== null} heading={<Reveal><Stack gap="sm"><Typography as="h2" variant="title" id="archive-heading">{t("archiveTitle")}</Typography><Typography variant="lead">{t("archiveDescription")}</Typography></Stack></Reveal>}>
-      {source.archive.filter(item => item.image.src).map((item, index) => <CarouselItem key={item.id} data-source-id={item.id}><Reveal delay={(index % 4) as 0 | 1 | 2 | 3}><Article>
+      {archivePhotos.map((item, index) => <CarouselItem key={item.id} data-source-id={item.id}><Reveal delay={(index % 4) as 0 | 1 | 2 | 3}><Article>
         <Button variant="ghost" aria-haspopup="dialog" aria-label={t("openArchivePhoto", { name: item.title })} className={archiveStyles.trigger} onClick={event => { trigger.current = event.currentTarget; setSelected(item); }}>
           <Media src={item.image.src} alt={item.sourceTitle || item.title} fill sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" className={archiveStyles.image} />
           <Icon name="maximize" className={archiveStyles.expand} />

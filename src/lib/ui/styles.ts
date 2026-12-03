@@ -1,5 +1,5 @@
 export const surfaceStyles = {
-  paper: "bg-[#FFFAE7] text-[#15201C]",
+  paper: "bg-[#FFFCF2] text-[#15201C]",
   stone: "bg-[#F1EEE7] text-[#15201C]",
   brand: "bg-[#2E7017] text-[#FFFAE7]",
   evening: "bg-[#15201C] text-[#FFFAE7]",
@@ -47,10 +47,10 @@ export const focusStyles =
 
 export const buttonStyles = {
   primary: "border-transparent bg-[#2E7017] text-[#FFFAE7] hover:bg-[#225B0B]",
-  secondary: "border-transparent bg-[#FFFAE7] text-[#2E7017] hover:bg-white",
+  secondary: "border-transparent bg-[#FFFCF2] text-[#2E7017] hover:bg-white",
   outline: "border-current bg-transparent text-inherit hover:bg-current/5",
   ghost: "border-transparent bg-transparent text-inherit hover:bg-current/10",
-  inverse: "border-transparent bg-[#FFFAE7] text-[#15201C] hover:bg-white",
+  inverse: "border-transparent bg-[#FFFCF2] text-[#15201C] hover:bg-white",
   destructive: "border-transparent bg-red-800 text-white hover:bg-red-900",
 } as const;
 

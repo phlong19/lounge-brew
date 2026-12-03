@@ -24,11 +24,13 @@ export function EventTicket({
   locale,
   preview = false,
   presentation = "default",
+  prioritizePoster = false,
 }: {
   event: LocalizedEvent;
   locale: AppLocale;
   preview?: boolean;
   presentation?: "default" | "showcase";
+  prioritizePoster?: boolean;
 }) {
   const showcase = presentation === "showcase";
   const notch = cn(s.notch, showcase && s.showcaseNotch);
@@ -56,7 +58,7 @@ export function EventTicket({
       <Surface className={s.perforation} />
       <Surface className={cn(notch, showcase ? "-right-1.5" : "-right-3")} />
     </Surface>
-    <Surface className={s.poster}>{event.coverImageUrl ? <Media src={event.coverImageUrl} alt={shows("poster", { artist: event.performerName })} fill fit="cover" className={showcase ? undefined : s.image} sizes="(min-width:1024px) 22vw, (min-width:640px) 42vw, 75vw" /> : <Stack className="h-full items-center justify-center"><Icon name="music" className="size-12" /></Stack>}</Surface>
+    <Surface className={s.poster}>{event.coverImageUrl ? <Media src={event.coverImageUrl} alt={shows("poster", { artist: event.performerName })} fill fit="cover" loading={prioritizePoster ? "eager" : undefined} fetchPriority={prioritizePoster ? "high" : undefined} className={showcase ? undefined : s.image} sizes="(min-width:1024px) 22vw, (min-width:640px) 42vw, 75vw" /> : <Stack className="h-full items-center justify-center"><Icon name="music" className="size-12" /></Stack>}</Surface>
     <Typography variant="caption" className={s.venue}>{t("venue")}</Typography>
     <Surface aria-hidden="true" className={s.perforation} />
     <Surface className={s.stub}><Icon name="star" aria-hidden="true" className={cn(s.mark, "top-1 right-16 size-2.5 -rotate-12 fill-current opacity-40")} /><Inline className="justify-between gap-2"><Typography as="span" className={s.action}>{t("details")}</Typography><Surface className={s.arrow}><Icon name="arrowUpRight" className="size-4" /></Surface></Inline></Surface>

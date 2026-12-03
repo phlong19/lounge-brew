@@ -55,7 +55,7 @@ export default async function ContactPage() {
           </Container>
         </Section>
       </Main>
-      <SiteFooter compact />
+      <SiteFooter showMap={false} />
     </>
   );
 }

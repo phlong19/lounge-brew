@@ -10,11 +10,11 @@ import { venue } from "@/data/trixie-content";
 import { footerStyles, socialIconStyles } from "@/lib/ui/home-styles";
 import { cn } from "@/lib/utils";
 
-export async function SiteFooter({ compact = false, reveal = false }: { compact?: boolean; reveal?: boolean }) {
+export async function SiteFooter({ showMap = true, reveal = false }: { showMap?: boolean; reveal?: boolean }) {
   const [t, nav, home, locale] = await Promise.all([getTranslations("Site"), getTranslations("Navigation"), getTranslations("PreservedHome"), getLocale()]);
-  return <SiteFooterFrame id={compact ? undefined : "lien-he"} data-home-section={compact ? undefined : "contact"} className={cn(footerStyles.frame, compact && "pt-6 md:pt-8")}>
+  return <SiteFooterFrame id="lien-he" data-home-section="contact" className={footerStyles.frame}>
     <Container>
-      {!compact ? <Grid className="items-start gap-10 md:grid-cols-2 lg:grid-cols-[1fr_1.15fr_1fr]">
+      <Grid className={cn("items-start gap-10 md:grid-cols-2", showMap && "lg:grid-cols-[1fr_1.15fr_1fr]")}>
         <Reveal enabled={reveal}><Stack gap="lg">
           <AppLink href="/" className="w-fit"><Media src="/trixie/logo.png" alt={venue.name} width={150} height={60} fit="contain" /></AppLink>
           <Typography as="h2" variant="subheading">{venue.name}</Typography>
@@ -25,11 +25,11 @@ export async function SiteFooter({ compact = false, reveal = false }: { compact?
           </Stack>
           <Inline gap="lg"><AppLink href={venue.youtubeUrl} target="_blank" className={footerStyles.contactLink}><Icon name="youtube" className={socialIconStyles.youtube} />YouTube</AppLink><AppLink href={venue.instagramUrl} target="_blank" className={footerStyles.contactLink}><Icon name="instagram" className={socialIconStyles.instagram} />Instagram</AppLink><AppLink href={venue.pinterestUrl} target="_blank" className={footerStyles.contactLink}><Icon name="pinterest" className={socialIconStyles.pinterest} />Pinterest</AppLink></Inline>
         </Stack></Reveal>
-        <Reveal enabled={reveal} delay={1}><Stack gap="md">
+        {showMap && <Reveal enabled={reveal} delay={1}><Stack gap="md">
           <Typography as="h2" variant="subheading">{t("mapTitle")}</Typography>
           <Surface className="overflow-hidden rounded-md"><Embed title={t("mapTitle")} src={venue.mapEmbedUrl} width={600} height={340} loading="lazy" allowFullScreen referrerPolicy="no-referrer-when-downgrade" className="h-[300px] w-full lg:h-[340px]" /></Surface>
-        </Stack></Reveal>
-        <Reveal enabled={reveal} delay={2} className="md:col-span-2 lg:col-span-1"><Stack gap="lg" className="md:grid md:grid-cols-2 lg:flex">
+        </Stack></Reveal>}
+        <Reveal enabled={reveal} delay={2} className={cn(showMap && "md:col-span-2 lg:col-span-1")}><Stack gap="lg" className="md:grid md:grid-cols-2 lg:flex">
           {[
             { key: "cafe", title: home("cafePage"), href: venue.facebookUrl },
             { key: "lounge", title: home("loungePage"), href: venue.loungeFacebookUrl },
@@ -70,8 +70,8 @@ export async function SiteFooter({ compact = false, reveal = false }: { compact?
             );
           })}
         </Stack></Reveal>
-      </Grid> : null}
-      <Reveal enabled={reveal} delay={3}><Inline className={cn("justify-between gap-y-2", !compact && "mt-8")} gap="lg">
+      </Grid>
+      <Reveal enabled={reveal} delay={3}><Inline className="mt-8 justify-between gap-y-2" gap="lg">
         <Typography variant="small" tone="muted">© {new Date().getFullYear()} {t("copyright")}</Typography>
         <Inline gap="lg" className="text-sm"><AppLink href="/menu-trixie" className={footerStyles.navLink}>{nav("menu")}</AppLink><AppLink href="/mini-show" className={footerStyles.navLink}>{nav("events")}</AppLink><AppLink href="/#video" className={footerStyles.navLink}>{nav("video")}</AppLink><AppLink href="/tin-tuc" className={footerStyles.navLink}>{nav("news")}</AppLink></Inline>
       </Inline></Reveal>

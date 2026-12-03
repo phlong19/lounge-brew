@@ -5,7 +5,7 @@ const source = JSON.parse(readFileSync(new URL("../../src/data/trixie-home.json"
 test("preserved homepage inventory retains all original content groups in source order",()=>{
  assert.deepEqual(source.sectionOrder,["hero","shows","introduction","food","booking","video","archive","contact"]);
  assert.deepEqual(source.introduction.map(i=>i.id),["cafe","live-music","music-lounge"]);
- assert.equal(source.products.length,21);
+ assert.equal(source.products.length,22);
  assert.equal(source.archive.filter(item=>!item.id.includes("-extra-")).length,26);
  assert.equal(source.archive.filter(item=>item.id.includes("-extra-")&&item.image.available).length,4);
  assert.deepEqual(source.reservationFields,["event","name","phone","email","date","time","guests","notes"]);

@@ -50,6 +50,12 @@ Apply the R2 migration using Supabase SQL Editor or the normal migration runner.
 
 Verification still needed against your live services: authenticated upload, reuse of an identical cover in article content, event save/reload, public image load and seating upload. Automated checks do not establish that supplied credentials or bucket public access are correct.
 
+## Public image delivery
+
+The Cloudflare Worker uses the `IMAGES` binding for Next.js responsive image variants, including images referenced by existing R2 and Supabase URLs. The Worker caches successful image variants by source, width, quality and negotiated format. Responses use a one-hour browser TTL and a one-day edge TTL. Original files, saved URLs and accepted upload formats are unchanged.
+
+After deployment, request the same `/_next/image` URL twice with the same browser image format and look for `Cache-Status: trixie-images; hit` on the repeat request. Cloudflare Images transformations use the account’s Images allowance. A custom R2 domain can separately cache direct requests for original files.
+
 ## Live verification — 9 November 2026
 
 Applied `20261109000000_r2_media` to the existing project before the missing-show import. Imported four shows (20875436, 71362849, 79213854, 65340728), preserving existing source IDs without updating their dates or content. Four distinct original images were uploaded to R2 and fetched back with matching SHA-256 hashes. Each event reuses its poster URL in its original article body. Stored article text was compared with the sanitized original, and anonymous event visibility was checked. The homepage displays the new events and their images.

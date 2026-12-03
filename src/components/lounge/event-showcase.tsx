@@ -1,19 +1,13 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { memo, useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 
 import { EventTicket } from "@/components/lounge/home-ticket-shows";
-import { PublicQueryState } from "@/components/lounge/public-query-state";
 import { Button } from "@/components/ui/button";
-import { Container, Grid, Section, Stack, Surface } from "@/components/ui/layout";
-import { Typography } from "@/components/ui/typography";
+import { Grid, Stack, Surface } from "@/components/ui/layout";
 import type { AppLocale } from "@/i18n/config";
 import type { LocalizedEvent } from "@/types/domain";
-import { scriptHeadingFont } from "@/lib/fonts";
-import { localizeEvents } from "@/lib/menu/map-menu";
-import { publicEventsOptions } from "@/lib/public/query";
 import { ticketStyles } from "@/lib/ui/ticket-styles";
 import { cn } from "@/lib/utils";
 
@@ -59,39 +53,13 @@ type Gesture = {
   horizontal: boolean;
 };
 
-export function EventShowcase({ locale, title }: { locale: AppLocale; title: string }) {
-  const shows = useTranslations("Shows");
-  const titleId = useId();
-  const { data, dataUpdatedAt, isError, refetch } = useQuery(publicEventsOptions());
-  const events = useMemo(
-    () => localizeEvents(locale, data ?? [], new Date(dataUpdatedAt)),
-    [data, dataUpdatedAt, locale],
-  );
-
-  return (
-    <Section aria-labelledby={titleId} className={cn(ticketStyles.section, "py-7 md:py-10")}>
-      <Container className="max-w-[1440px]">
-        <Typography as="h1" variant="display" id={titleId} className={cn(scriptHeadingFont.className, "text-center md:text-left")}>
-          {title}
-        </Typography>
-      </Container>
-      {data === undefined || !events.length ? (
-        <Container className="pt-6 text-center">
-          {data === undefined ? <PublicQueryState error={isError} english={locale === "en"} retry={() => void refetch()} /> : <Typography>{shows("empty")}</Typography>}
-        </Container>
-      ) : (
-        <TicketShowcase events={events} locale={locale} title={title} />
-      )}
-    </Section>
-  );
-}
-
-export function TicketShowcase({ events, locale, title, loop = false, autoplay = false }: {
+export function TicketShowcase({ events, locale, title, loop = false, autoplay = false, prioritizeInitialPoster = false }: {
   events: LocalizedEvent[];
   locale: AppLocale;
   title: string;
   loop?: boolean;
   autoplay?: boolean;
+  prioritizeInitialPoster?: boolean;
 }) {
   const shows = useTranslations("Shows");
   const [limit, setLimit] = useState(pageSize);
@@ -113,6 +81,7 @@ export function TicketShowcase({ events, locale, title, loop = false, autoplay =
   }, []);
 
   const visible = loop ? events : events.slice(0, limit);
+  const initialSlot = Number(visible.length > 1);
   const hasMore = visible.length < events.length;
   const wraps = loop && visible.length > 1;
   const last = Math.max(0, visible.length - Number(!hasMore));
@@ -400,7 +369,7 @@ export function TicketShowcase({ events, locale, title, loop = false, autoplay =
                     {event ? (
                       <>
                         <Surface inert={!selected}>
-                          <ShowcaseTicket event={event} locale={locale} presentation="showcase" />
+                          <ShowcaseTicket event={event} locale={locale} presentation="showcase" prioritizePoster={prioritizeInitialPoster && position === initialSlot} />
                         </Surface>
                         <Button
                             type="button"

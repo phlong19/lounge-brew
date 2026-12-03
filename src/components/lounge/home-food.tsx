@@ -27,7 +27,7 @@ export function HomeFood({ locale }: { locale: AppLocale }) {
       {source.products.map((item, index) => <CarouselItem key={item.id} data-source-id={item.id}><Reveal delay={(Math.floor(index / 2) % 4) as 0 | 1 | 2 | 3}>
         <HoverPopover followCursor resetKey={dismissKey} open={active === item.id} onOpenChange={open => setActive(current => open ? item.id : current === item.id ? null : current)} className={foodStyles.item}>
           <Article>
-            <HoverPopoverTrigger navigate><AppLink href={`/menu-trixie/${item.id}`} aria-label={t("foodDetails", { name: item.title[locale] })} aria-describedby={active === item.id ? `food-description-${item.id}` : undefined} className={foodStyles.trigger}>
+            <HoverPopoverTrigger navigate><AppLink href={`/menu-trixie/${item.id}`} aria-label={t("foodDetails", { name: item.title[locale] })} aria-describedby={active === item.id ? `food-description-${item.id}` : undefined} data-preview-open={active === item.id} className={foodStyles.trigger}>
               <Surface className={foodStyles.photo}>{item.image.src ? <Media src={item.image.src} alt={item.title[locale]} fill sizes="(min-width:1024px) 22vw, (min-width:640px) 40vw, 70vw" /> : null}<Surface aria-hidden="true" className={foodStyles.thumbnailOverlay}><Icon name="eye" className={foodStyles.previewEye} /></Surface></Surface>
               <Stack gap="xs" className="pt-3"><Typography as="h3" variant="body" className={foodStyles.title}>{item.title[locale]}</Typography><Typography variant="small" className={foodStyles.description}>{item.description[locale]}</Typography></Stack>
             </AppLink></HoverPopoverTrigger>
