@@ -40,7 +40,7 @@ export function EventTicket({
   const date=validDate?formatDate(event.eventDate):"--/--/----";
   const time = validDate ? new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(event.eventDate)) : "--:--";
   return <Article className="px-1 pt-2 pb-3"><TicketFrame preview={preview} event={event} prefetch={showcase ? false : undefined} className={cn(s.link, showcase && "hover:translate-y-0", ticketPrintFont.className, palette.stock)} label={`${event.performerName} · ${date} · ${t("details")}`}>
-    {showcase ? null : <Surface aria-hidden="true" className={s.shineFrame}><Surface className={s.shine} /></Surface>}
+    <Surface aria-hidden="true" className={s.shineFrame}><Surface className={s.shine} /></Surface>
     <Surface aria-hidden="true" className={s.crown}><Surface className={s.crownRule} /><Icon name="star" className={cn(s.star,"size-2.5 -rotate-12")} /><Icon name="star" className={cn(s.star,"size-3.5 rotate-6")} /><Surface className={cn(s.crownRule,"flex-[2]")} /></Surface>
     <Surface className={s.header}>
       <Icon name="star" aria-hidden="true" className={cn(s.mark, "top-16 left-3 size-2.5 -rotate-12 fill-current opacity-35")} />
