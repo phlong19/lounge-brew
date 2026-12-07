@@ -16,19 +16,34 @@ export function VideoPlayer({ video, title, className, playLabel }: {
   className?: string;
   playLabel?: string;
 }) {
-  const [playing, setPlaying] = useState(false);
+  const [state, setState] = useState<"preview" | "loaded" | "playing">("preview");
+  const player = useRef<HTMLElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const element = player.current;
+    if (!element || !playLabel || video.native || state !== "preview" || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.1) {
+        observer.disconnect();
+        setState(current => current === "preview" ? "loaded" : current);
+      }
+    }, { threshold: 0.1 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [playLabel, state, video.native]);
+
+  const playing = state === "playing";
   useEffect(() => {
     if (playing) frame.current?.focus();
   }, [playing]);
 
-  const showPreview = playLabel && !playing && !video.native;
+  const showPreview = playLabel && state === "preview" && !video.native;
   const src = playing
     ? `${video.src}${video.src.includes("?") ? "&" : "?"}autoplay=1`
     : video.src;
 
   return (
-    <Surface className={cn("relative aspect-video w-full overflow-hidden rounded-md bg-[#15201C]", className)}>
+    <Surface ref={player} className={cn("relative aspect-video w-full overflow-hidden rounded-md bg-[#15201C]", className)}>
       {showPreview ? (
         <>
           <Media src="/trixie/stage.jpg" alt="" fill sizes="(min-width:1024px) 900px, 100vw" />
@@ -37,7 +52,7 @@ export function VideoPlayer({ video, title, className, playLabel }: {
             variant="ghost"
             className="absolute inset-0 h-full w-full bg-black/40 text-white hover:bg-black/50 hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
             aria-label={playLabel}
-            onClick={() => setPlaying(true)}
+            onClick={() => setState("playing")}
           >
             <Surface className="grid size-14 place-items-center rounded-full bg-white text-[#15201C]">
               <Icon name="play" className="size-6 fill-current" />
@@ -51,7 +66,7 @@ export function VideoPlayer({ video, title, className, playLabel }: {
           ref={frame}
           src={src}
           title={title}
-          loading={playing ? "eager" : "lazy"}
+          loading={playLabel ? "eager" : "lazy"}
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

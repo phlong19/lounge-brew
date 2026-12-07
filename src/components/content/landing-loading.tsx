@@ -24,7 +24,19 @@ export function LoadingTransitionProvider({children,initialEnglish=false}:{child
  const begin=useCallback((en:boolean)=>{clear();setEnglish(en);setPhase("loading");},[clear]);
  const end=useCallback(()=>{clear();finishTimer.current=setTimeout(()=>{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){setPhase("hidden");return;}setPhase("exiting");exitTimer.current=setTimeout(()=>setPhase("hidden"),800);},300);},[clear]);
  useEffect(()=>clear,[clear]);
- const present=phase!=="hidden",value=useMemo(()=>({begin,end,present}),[begin,end,present]);
+ const present=phase!=="hidden";
+ useEffect(()=>{
+  if(present)return;
+  // Navigation can update the hash while the homepage is still showing its fallback.
+  // Align the target after the curtain releases the rendered homepage.
+  const hash=window.location.hash.slice(1);
+  if(!hash)return;
+  let id:string;
+  try{id=decodeURIComponent(hash);}catch{return;}
+  const frame=requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:"start",behavior:"instant"}));
+  return ()=>cancelAnimationFrame(frame);
+ },[present]);
+ const value=useMemo(()=>({begin,end,present}),[begin,end,present]);
  return <LoadingContext.Provider value={value}><Surface inert={present||undefined}>{children}</Surface>{present?<LoadingCurtain english={english} fixed exiting={phase==="exiting"}  />:null}</LoadingContext.Provider>;
 }
 
