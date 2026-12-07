@@ -110,7 +110,7 @@ export default async function AuditPage({ searchParams }: {
                     <TableCell>{entities[row.table_name] ?? row.table_name}</TableCell>
                     <TableCell>{(isAdmin ? actions[row.action] : undefined) ?? operations[row.operation] ?? "Thay đổi"}</TableCell>
                   </TableRow>
-                )) : <TableEmpty columns={4}>Không có mục nhật ký trên trang này.</TableEmpty>}
+                )) : <TableEmpty columns={4}>{page === 1 ? "Chưa có hoạt động nào được ghi lại." : "Trang này không có mục nhật ký."}</TableEmpty>}
               </TableBody>
             </Table>
           </Surface>

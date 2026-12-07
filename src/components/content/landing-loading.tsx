@@ -1,5 +1,4 @@
 "use client";
-import {usePathname} from "next/navigation";
 import {createContext,useCallback,useContext,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {Inline,Main,Surface} from "@/components/ui/layout";
 import {Icon} from "@/components/ui/icon";
@@ -19,8 +18,7 @@ function LoadingCurtain({english=false,exiting=false,fixed=false,onExited}:{engl
 
 /** Keep the loading curtain alive after Suspense removes its fallback. */
 export function LoadingTransitionProvider({children,initialEnglish=false}:{children:ReactNode;initialEnglish?:boolean}){
- const pathname=usePathname();
- const [phase,setPhase]=useState<"hidden"|"loading"|"exiting">(pathname === "/" ? "loading" : "hidden"),[english,setEnglish]=useState(initialEnglish);
+ const [phase,setPhase]=useState<"hidden"|"loading"|"exiting">("loading"),[english,setEnglish]=useState(initialEnglish);
  const finishTimer=useRef<ReturnType<typeof setTimeout>|null>(null),exitTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const clear=useCallback(()=>{if(finishTimer.current)clearTimeout(finishTimer.current);if(exitTimer.current)clearTimeout(exitTimer.current);},[]);
  const begin=useCallback((en:boolean)=>{clear();setEnglish(en);setPhase("loading");},[clear]);

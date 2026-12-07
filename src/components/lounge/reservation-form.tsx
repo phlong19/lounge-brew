@@ -20,7 +20,7 @@ export type EventChoice = { id: string; label: string; date: string; time: strin
 const initialValues: ReservationValues = { event:"",name:"",phone:"",email:"",date:"",time:"",guests:"2",notes:"" };
 const order: ReservationField[] = ["event","name","phone","email","date","time","guests","notes"];
 
-export function ReservationForm({ today, events = [], initialEventId, onSave }: { today: string; events?: EventChoice[]; initialEventId?: string; onSave?:(values:ReservationValues,key:string)=>Promise<void> }) {
+export function ReservationForm({ today, events = [], initialEventId, onSave, reviewDetails = [] }: { today: string; events?: EventChoice[]; initialEventId?: string; onSave?:(values:ReservationValues,key:string)=>Promise<void>; reviewDetails?: {label:string;value:string}[] }) {
   const t = useTranslations("Reservation");
   const prefix = useId();
   const [clock, setClock] = useState<Date | null>(null);
@@ -69,7 +69,7 @@ export function ReservationForm({ today, events = [], initialEventId, onSave }: 
     <Stack gap="lg">
       {received ? <Stack role="status"><Inline className={reservationStyles.receiptHeading}><Icon name="success" aria-hidden="true" className={reservationStyles.receiptIcon} /><Typography variant="subheading">{t("receivedTitle")}</Typography></Inline><Typography>{t("receivedMessage")}</Typography></Stack> : reviewed ? <Stack gap="lg">
         <Typography ref={review} tabIndex={-1} variant="lead" className="sr-only outline-none">{t("reviewTitle")}</Typography>
-        <Grid className="gap-3 sm:grid-cols-2">{order.filter(field => field !== "notes").map(field => <Stack key={field} gap="xs"><Typography variant="small" tone="muted">{t(field)}</Typography><Typography className="break-words">{summaryValue(field)}</Typography></Stack>)}</Grid>
+        <Grid className="gap-3 sm:grid-cols-2">{order.filter(field => field !== "notes").map(field => <Stack key={field} gap="xs"><Typography variant="small" tone="muted">{t(field)}</Typography><Typography className="break-words">{summaryValue(field)}</Typography></Stack>)}{reviewDetails.map(({label,value})=><Stack key={label} gap="xs"><Typography variant="small" tone="muted">{label}</Typography><Typography>{value}</Typography></Stack>)}</Grid>
         {values.notes.trim() ? <Stack gap="xs"><Typography variant="small" tone="muted">{t("notes")}</Typography><Typography className="whitespace-pre-wrap break-words">{values.notes.trim()}</Typography></Stack> : null}
         {mutation.isError?<Typography role="alert" tone="danger">{onSave?mutation.error.message:t(["rateLimited","requestChanged","visitChanged","inputInvalid"].includes(mutation.error.message)?mutation.error.message:"submitUnavailable")}</Typography>:null}
         <Stack className="sm:flex-row sm:justify-between"><Button variant="outline" disabled={mutation.isPending} className="w-fit" onClick={() => {requestKey.current=null;mutation.reset();setReviewed(false);requestAnimationFrame(() => document.getElementById(id("event"))?.focus());}}>{t("edit")}</Button><Button disabled={mutation.isPending} className="ml-auto w-fit" onClick={()=>void send()}>{mutation.isPending?t("submitting"):onSave?"Lưu đặt bàn":t("submit")}</Button></Stack>

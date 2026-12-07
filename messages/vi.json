@@ -307,7 +307,7 @@
     "event": "Chương trình",
     "date": "Ngày diễn",
     "edit": "Sửa",
-    "empty": "Không tìm thấy chương trình phù hợp.",
+    "empty": "Không tìm thấy chương trình với bộ lọc hiện tại.",
     "reset": "Xóa bộ lọc",
     "showing": "Hiển thị {shown} / {total} sự kiện",
     "viewAll": "Xem tất cả",

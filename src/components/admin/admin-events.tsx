@@ -32,6 +32,14 @@ export function AdminEvents({ items, onEdit, onRefresh }: { items: EditableEvent
   const matched = filterEvents(items, { search, scope, month, year }, now);
   const totalPages = Math.max(1, Math.ceil(matched.length / pageSize));
   const current = Math.min(page, totalPages);
+  const emptyMessage = search.trim() || month !== "all" || year !== "all"
+    ? "Không tìm thấy chương trình với bộ lọc hiện tại."
+    : scope === "upcoming" ? "Chưa có chương trình sắp tới."
+    : scope === "past" ? "Chưa có chương trình nào đã diễn ra."
+    : scope === "draft" ? "Chưa có bản nháp chương trình."
+    : scope === "visible" ? "Chưa có chương trình nào đang hiển thị."
+    : scope === "hidden" ? "Chưa có chương trình nào bị ẩn."
+    : "Chưa có chương trình nào.";
   const shown = matched.slice((current - 1) * pageSize, current * pageSize);
   const years = [...new Set(items.map(item => venueDateParts(item.event_date)?.year).filter((value): value is string => !!value))].sort();
   function reset() { setSearch(""); setScope("upcoming"); setMonth("all"); setYear("all"); setPage(1); setNow(Date.now()); onRefresh(); }
@@ -47,7 +55,7 @@ export function AdminEvents({ items, onEdit, onRefresh }: { items: EditableEvent
     </Stack>
     <Table className="min-w-[760px]" aria-label="Danh sách sự kiện">
       <TableHeader><TableRow><TableHead>Chương trình</TableHead><TableHead className="w-48">Ngày diễn</TableHead><TableHead className="w-40">Phụ thu</TableHead><TableHead className="w-36">Hiển thị</TableHead><TableHead className="w-24"><Typography as="span" className="sr-only">Thao tác</Typography></TableHead></TableRow></TableHeader>
-      <TableBody>{!shown.length?<TableEmpty columns={5}>Không tìm thấy chương trình phù hợp.</TableEmpty>:null}{shown.map(item => <TableRow key={item.id} data-event-row={item.id}>
+      <TableBody>{!shown.length?<TableEmpty columns={5}>{emptyMessage}</TableEmpty>:null}{shown.map(item => <TableRow key={item.id} data-event-row={item.id}>
         <TableCell><Inline gap="sm" className="flex-nowrap"><Surface className={s.poster}>{item.cover_file ? <FileImage file={item.cover_file} alt="" className="h-full w-full object-cover" /> : item.cover_image_url ? <Media src={item.cover_image_url} alt="" fill sizes="48px" /> : null}</Surface><Stack gap="xs"><Typography className="font-semibold">{item.title_vi||"Bản nháp chưa đặt tên"}</Typography><Typography as="span" variant="caption" className={item.is_draft?s.upcomingBadge:Date.parse(item.event_date) > now ? s.upcomingBadge : s.pastBadge}>{item.is_draft?"Bản nháp":Date.parse(item.event_date) > now ? "Sắp tới" : "Đã qua"}</Typography></Stack></Inline></TableCell>
         <TableCell><Typography variant="small" className="whitespace-nowrap tabular-nums">{item.event_date?formatDate(item.event_date):"Chưa có ngày diễn"}{item.event_date?<Typography as="span" variant="inline" className="ml-3 inline-flex items-center gap-1.5 text-stone-600"><Icon name="clock" className="size-3.5" />{new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(item.event_date))}</Typography>:null}</Typography></TableCell>
         <TableCell><Typography variant="small" className="whitespace-nowrap tabular-nums">{new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(item.additionalFee??0)}</Typography></TableCell><TableCell><ReadOnlyStatus enabled={!item.is_draft&&item.is_active} label="Hiển thị" /></TableCell>
